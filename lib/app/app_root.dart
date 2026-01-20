@@ -3,9 +3,13 @@
 
 // This brings in the basic Flutter widget types.
 import 'package:flutter/material.dart';
+// This provides the provider wiring for app services.
+import 'package:provider/provider.dart';
 
 // This widget builds the MaterialApp configuration.
 import 'app_material.dart';
+// This provider owns auth state for the app.
+import '../providers/auth_provider.dart';
 
 // This widget is the root of the widget tree.
 class AppRoot extends StatelessWidget {
@@ -14,7 +18,14 @@ class AppRoot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // This widget simply returns the MaterialApp wrapper.
-    return const AppMaterial();
+    // This wires providers above the MaterialApp tree.
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthProvider>(
+          create: (_) => AuthProvider()..loadFromStorage(),
+        ),
+      ],
+      child: const AppMaterial(),
+    );
   }
 }

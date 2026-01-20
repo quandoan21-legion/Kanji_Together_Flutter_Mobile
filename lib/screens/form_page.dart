@@ -10,6 +10,9 @@ class FormPage extends StatefulWidget {
 }
 
 class _FormPageState extends State<FormPage> {
+  static const Color _primaryColor = Color(0xFF0B1020);
+  static const Color _backgroundColor = Color(0xFFF8FAFC);
+
   final _formKey = GlobalKey<FormState>();
   final _pageController = PageController();
 
@@ -113,6 +116,12 @@ class _FormPageState extends State<FormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: _backgroundColor,
+      appBar: AppBar(
+        title: const Text('Create Kanji'),
+        backgroundColor: _primaryColor,
+        foregroundColor: Colors.white,
+      ),
       body: Form(
         key: _formKey,
         child: PageView(
@@ -130,6 +139,11 @@ class _FormPageState extends State<FormPage> {
                     const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: _goToOptionalFields,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _primaryColor,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
                       child: const Text("NEXT"),
                     ),
                   ],
@@ -146,6 +160,14 @@ class _FormPageState extends State<FormPage> {
                       alignment: Alignment.centerRight,
                       child: ElevatedButton(
                         onPressed: submitForm,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _primaryColor,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                            horizontal: 20,
+                          ),
+                        ),
                         child: const Text("SUBMIT"),
                       ),
                     ),

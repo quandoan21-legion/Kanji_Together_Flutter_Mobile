@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'custom_text_field.dart';
 
 class KanjiStoryFormFields extends StatelessWidget {
+  static const Color _primaryColor = Color(0xFF0B1020);
+  static const Color _borderColor = Color(0xFF334155);
+  static const Color _textColor = Color(0xFF0B1020);
+
   final TextEditingController kanjiController;
   final TextEditingController storyController;
   final TextEditingController aiPromptController;
@@ -30,7 +34,11 @@ class KanjiStoryFormFields extends StatelessWidget {
       children: [
         const Text(
           "Create Kanji Story",
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: _textColor,
+          ),
         ),
         Container(
           margin: const EdgeInsets.all(8),
@@ -39,7 +47,11 @@ class KanjiStoryFormFields extends StatelessWidget {
             children: [
               const Text(
                 "Kanji",
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: _textColor,
+                ),
               ),
               const SizedBox(height: 6),
               isLoadingKanji
@@ -75,20 +87,24 @@ class KanjiStoryFormFields extends StatelessWidget {
                           focusNode: focusNode,
                           decoration: InputDecoration(
                             hintText: "Search kanji",
+                            hintStyle: const TextStyle(color: Color(0xFF64748B)),
                             filled: true,
                             fillColor: const Color(0xffffffff),
                             contentPadding: const EdgeInsets.all(12),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Colors.grey),
+                              borderSide: const BorderSide(color: _borderColor),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Colors.grey),
+                              borderSide: const BorderSide(color: _borderColor),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Colors.grey, width: 2),
+                              borderSide: const BorderSide(
+                                color: _primaryColor,
+                                width: 2,
+                              ),
                             ),
                           ),
                           onChanged: (value) {
@@ -113,7 +129,11 @@ class KanjiStoryFormFields extends StatelessWidget {
         SwitchListTile(
           value: isStoryActive,
           onChanged: onStoryActiveChanged,
-          title: const Text("Active"),
+          title: const Text(
+            "Active",
+            style: TextStyle(color: _textColor, fontWeight: FontWeight.w600),
+          ),
+          activeColor: _primaryColor,
         ),
         CustomTextField(
           title: "AI Prompt (Optional)",

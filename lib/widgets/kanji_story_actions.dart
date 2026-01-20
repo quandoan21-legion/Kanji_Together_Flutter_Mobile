@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class KanjiStoryActions extends StatelessWidget {
+  static const Color _primaryColor = Color(0xFF0B1020);
+
   final bool isGeneratingStory;
   final VoidCallback onGenerateStory;
   final VoidCallback onSubmit;
@@ -19,10 +21,20 @@ class KanjiStoryActions extends StatelessWidget {
       children: [
         ElevatedButton(
           onPressed: isGeneratingStory ? null : onGenerateStory,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: _primaryColor,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+          ),
           child: Text(isGeneratingStory ? "GENERATING..." : "GENERATE AI STORY"),
         ),
         ElevatedButton(
           onPressed: onSubmit,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: _primaryColor,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+          ),
           child: const Text("SUBMIT STORY"),
         ),
       ],

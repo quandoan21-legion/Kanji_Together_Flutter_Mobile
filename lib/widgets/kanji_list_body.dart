@@ -20,7 +20,12 @@ class KanjiListBody extends StatelessWidget {
     }
 
     if (kanjiList.isEmpty) {
-      return const Center(child: Text("No kanji found."));
+      return const Center(
+        child: Text(
+          "No kanji found.",
+          style: TextStyle(color: Color(0xFF0B1020)),
+        ),
+      );
     }
 
     return ListView.builder(

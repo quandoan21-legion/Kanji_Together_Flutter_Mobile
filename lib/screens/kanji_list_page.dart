@@ -10,6 +10,9 @@ class KanjiListPage extends StatefulWidget {
 }
 
 class _KanjiListPageState extends State<KanjiListPage> {
+  static const Color _primaryColor = Color(0xFF0B1020);
+  static const Color _backgroundColor = Color(0xFFF8FAFC);
+
   List<dynamic> kanjiList = [];
   bool isLoading = true;
 
@@ -58,7 +61,12 @@ class _KanjiListPageState extends State<KanjiListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Kanji List")),
+      backgroundColor: _backgroundColor,
+      appBar: AppBar(
+        title: const Text("Kanji List"),
+        backgroundColor: _primaryColor,
+        foregroundColor: Colors.white,
+      ),
       body: KanjiListBody(
         isLoading: isLoading,
         kanjiList: kanjiList,

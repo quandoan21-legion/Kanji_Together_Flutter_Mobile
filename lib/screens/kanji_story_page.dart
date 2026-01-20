@@ -11,6 +11,9 @@ class KanjiStoryPage extends StatefulWidget {
 }
 
 class _KanjiStoryPageState extends State<KanjiStoryPage> {
+  static const Color _primaryColor = Color(0xFF0B1020);
+  static const Color _backgroundColor = Color(0xFFF8FAFC);
+
   final _formKey = GlobalKey<FormState>();
 
   final kanjiController = TextEditingController();
@@ -143,6 +146,12 @@ class _KanjiStoryPageState extends State<KanjiStoryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: _backgroundColor,
+      appBar: AppBar(
+        title: const Text('Create Kanji Story'),
+        backgroundColor: _primaryColor,
+        foregroundColor: Colors.white,
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         child: Center(

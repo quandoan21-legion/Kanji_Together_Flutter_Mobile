@@ -12,6 +12,9 @@ class KanjiDetailPage extends StatefulWidget {
 }
 
 class _KanjiDetailPageState extends State<KanjiDetailPage> {
+  static const Color _primaryColor = Color(0xFF0B1020);
+  static const Color _backgroundColor = Color(0xFFF8FAFC);
+
   final KanjiApiService _api = const KanjiApiService();
   bool isLoadingStories = true;
   List<Map<String, dynamic>> stories = [];
@@ -76,8 +79,11 @@ class _KanjiDetailPageState extends State<KanjiDetailPage> {
     final createdAt = _valueOrEmpty(widget.kanji["create_at"]);
 
     return Scaffold(
+      backgroundColor: _backgroundColor,
       appBar: AppBar(
         title: const Text("Kanji Detail"),
+        backgroundColor: _primaryColor,
+        foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -86,26 +92,51 @@ class _KanjiDetailPageState extends State<KanjiDetailPage> {
           children: [
             Text(
               kanjiChar,
-              style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                fontSize: 48,
+                fontWeight: FontWeight.bold,
+                color: _primaryColor,
+              ),
             ),
             const SizedBox(height: 12),
-            if (meaning.isNotEmpty) Text("Meaning: $meaning"),
-            if (description.isNotEmpty) Text("Description: $description"),
-            if (onyomi.isNotEmpty) Text("Onyomi: $onyomi"),
-            if (kunyomi.isNotEmpty) Text("Kunyomi: $kunyomi"),
-            if (level.isNotEmpty) Text("JLPT: $level"),
-            if (strokes.isNotEmpty) Text("Strokes: $strokes"),
-            if (createdAt.isNotEmpty) Text("Created: $createdAt"),
+            if (meaning.isNotEmpty)
+              Text("Meaning: $meaning",
+                  style: const TextStyle(color: Color(0xFF334155))),
+            if (description.isNotEmpty)
+              Text("Description: $description",
+                  style: const TextStyle(color: Color(0xFF334155))),
+            if (onyomi.isNotEmpty)
+              Text("Onyomi: $onyomi",
+                  style: const TextStyle(color: Color(0xFF334155))),
+            if (kunyomi.isNotEmpty)
+              Text("Kunyomi: $kunyomi",
+                  style: const TextStyle(color: Color(0xFF334155))),
+            if (level.isNotEmpty)
+              Text("JLPT: $level",
+                  style: const TextStyle(color: Color(0xFF334155))),
+            if (strokes.isNotEmpty)
+              Text("Strokes: $strokes",
+                  style: const TextStyle(color: Color(0xFF334155))),
+            if (createdAt.isNotEmpty)
+              Text("Created: $createdAt",
+                  style: const TextStyle(color: Color(0xFF334155))),
             const SizedBox(height: 16),
             const Text(
               "Stories",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: _primaryColor,
+              ),
             ),
             const SizedBox(height: 8),
             if (isLoadingStories)
               const LinearProgressIndicator()
             else if (stories.isEmpty)
-              const Text("No stories yet.")
+              const Text(
+                "No stories yet.",
+                style: TextStyle(color: Color(0xFF334155)),
+              )
             else
               Column(
                 children: stories.map((story) {
@@ -113,6 +144,10 @@ class _KanjiDetailPageState extends State<KanjiDetailPage> {
                   final storyCreatedAt = _valueOrEmpty(story["create_at"]);
                   return Card(
                     margin: const EdgeInsets.only(bottom: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
                     child: ListTile(
                       onTap: () {
                         showDialog(

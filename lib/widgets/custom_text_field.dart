@@ -40,10 +40,10 @@ class CustomTextField extends StatelessWidget {
     this.type = TextInputType.text,
     this.isPassword = false,
 
-    this.textColor = Colors.black,
-    this.titleColor = Colors.black,
+    this.textColor = const Color(0xFF0B1020),
+    this.titleColor = const Color(0xFF0B1020),
     this.backgroundColor = Colors.white,
-    this.borderColor = Colors.grey,
+    this.borderColor = const Color(0xFF334155),
 
     this.borderRadius = 8,
     this.padding = const EdgeInsets.all(12),
@@ -97,6 +97,7 @@ class CustomTextField extends StatelessWidget {
             onChanged: onChanged,
             decoration: InputDecoration(
               hintText: placeholder,
+              hintStyle: const TextStyle(color: Color(0xFF64748B)),
               filled: true,
               fillColor: backgroundColor,
               contentPadding: padding,
