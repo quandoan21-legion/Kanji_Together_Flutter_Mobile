@@ -1,0 +1,43 @@
+class Question {
+  final int id;
+  final String questionType;
+  final String questionText;
+  final String correctAnswer;
+  final String wrongAnswer1;
+  final String wrongAnswer2;
+  final String wrongAnswer3;
+
+  const Question({
+    required this.id,
+    required this.questionType,
+    required this.questionText,
+    required this.correctAnswer,
+    required this.wrongAnswer1,
+    required this.wrongAnswer2,
+    required this.wrongAnswer3,
+  });
+
+  factory Question.fromJson(Map<String, dynamic> json) {
+    return Question(
+      id: _parseId(json["id"]),
+      questionType: (json["question_type"] ?? "").toString(),
+      questionText: (json["question_text"] ?? "").toString(),
+      correctAnswer: (json["correct_answer"] ?? "").toString(),
+      wrongAnswer1: (json["wrong_answer_1"] ?? "").toString(),
+      wrongAnswer2: (json["wrong_answer_2"] ?? "").toString(),
+      wrongAnswer3: (json["wrong_answer_3"] ?? "").toString(),
+    );
+  }
+
+  List<String> get allAnswers => [
+        correctAnswer,
+        wrongAnswer1,
+        wrongAnswer2,
+        wrongAnswer3,
+      ];
+
+  static int _parseId(dynamic value) {
+    if (value is int) return value;
+    return int.tryParse(value?.toString() ?? "") ?? 0;
+  }
+}

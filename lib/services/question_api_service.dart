@@ -1,0 +1,147 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../models/exam_attempt_answer.dart';
+import '../models/question.dart';
+
+class QuestionApiService {
+  static const String defaultBaseUrl = "https://454fbe6db3b4.ngrok-free.app";
+  final String baseUrl;
+
+  const QuestionApiService({this.baseUrl = defaultBaseUrl});
+
+  Future<List<Question>> fetchQuestions({String? type, int? examId}) async {
+    final queryParameters = <String, String>{};
+    if (type != null && type.trim().isNotEmpty) {
+      queryParameters["type"] = type.trim();
+    }
+    if (examId != null) {
+      queryParameters["examId"] = examId.toString();
+    }
+
+    final uri = Uri.parse("$baseUrl/api/v1/questions").replace(
+      queryParameters: queryParameters.isEmpty ? null : queryParameters,
+    );
+
+    final res = await http.get(uri, headers: {
+      "Accept": "application/json",
+      "ngrok-skip-browser-warning": "true",
+    });
+
+    if (res.statusCode != 200) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+
+    final decoded = jsonDecode(res.body);
+    final list = _extractList(decoded);
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(Question.fromJson)
+        .toList();
+  }
+
+  Future<int> startExam({
+    required int userId,
+    required int examId,
+    required int totalQuestion,
+  }) async {
+    final payload = {
+      "user_id": userId,
+      "exam_id": examId,
+      "total_question": totalQuestion,
+    };
+
+    final res = await http.post(
+      Uri.parse("$baseUrl/api/v1/exam-results/start"),
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "ngrok-skip-browser-warning": "true",
+      },
+      body: jsonEncode(payload),
+    );
+
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+
+    final decoded = jsonDecode(res.body);
+    final id = _extractIdFromResponse(decoded);
+    if (id == null) {
+      throw Exception("Missing examResultId in response.");
+    }
+    return id;
+  }
+
+  Future<ExamAttemptAnswer> submitAnswer({
+    required int examResultId,
+    required int userId,
+    required int questionId,
+    required int selectedAnswerId,
+    required int timeTakenMs,
+    DateTime? answeredAt,
+  }) async {
+    final payload = {
+      "examResultId": examResultId,
+      "userId": userId,
+      "questionId": questionId,
+      "selectedAnswerId": selectedAnswerId,
+      "timeTakenMs": timeTakenMs,
+      if (answeredAt != null) "answeredAt": answeredAt.toIso8601String(),
+      "exam_result_id": examResultId,
+      "user_id": userId,
+      "question_id": questionId,
+      "selected_answer_id": selectedAnswerId,
+      "time_taken_ms": timeTakenMs,
+      if (answeredAt != null) "answered_at": answeredAt.toIso8601String(),
+    };
+
+    final res = await http.post(
+      Uri.parse("$baseUrl/api/v1/exam-attempt-answers"),
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "ngrok-skip-browser-warning": "true",
+      },
+      body: jsonEncode(payload),
+    );
+
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+
+    final decoded = jsonDecode(res.body);
+    final data = decoded is Map<String, dynamic>
+        ? decoded
+        : <String, dynamic>{"data": decoded};
+    return ExamAttemptAnswer.fromJson(
+      data["data"] is Map<String, dynamic>
+          ? data["data"] as Map<String, dynamic>
+          : data,
+    );
+  }
+
+  List<dynamic> _extractList(dynamic decoded) {
+    if (decoded is List) return decoded;
+    if (decoded is Map<String, dynamic>) {
+      final data = decoded["data"];
+      if (data is List) return data;
+    }
+    return [];
+  }
+
+  int? _extractIdFromResponse(dynamic decoded) {
+    if (decoded is Map<String, dynamic>) {
+      final direct = decoded["id"];
+      if (direct is int) return direct;
+      final data = decoded["data"];
+      if (data is Map<String, dynamic>) {
+        final id = data["id"];
+        if (id is int) return id;
+        return int.tryParse(id?.toString() ?? "");
+      }
+      return int.tryParse(direct?.toString() ?? "");
+    }
+    if (decoded is int) return decoded;
+    return int.tryParse(decoded?.toString() ?? "");
+  }
+}

@@ -3,6 +3,7 @@ import 'form_page.dart';
 import 'kanji_list_page.dart';
 import 'kanji_story_page.dart';
 import 'profile_page.dart';
+import 'exams_page.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 class MainLayout extends StatefulWidget {
@@ -15,17 +16,17 @@ class MainLayout extends StatefulWidget {
 class _MainLayoutState extends State<MainLayout> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = [
-    const FormPage(),
-    const KanjiListPage(),
-    const KanjiStoryPage(),
-    const ProfilePage(),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      const FormPage(),
+      const KanjiListPage(),
+      const ExamsPage(),
+      const KanjiStoryPage(),
+      const ProfilePage(),
+    ];
     return Scaffold(
-      body: _pages[_currentIndex], // <-- đổi trang ở đây
+      body: pages[_currentIndex], // <-- đổi trang ở đây
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         backgroundColor: Colors.black,
@@ -45,6 +46,10 @@ class _MainLayoutState extends State<MainLayout> {
           BottomNavigationBarItem(
             icon: Icon(Icons.list),
             label: 'List',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.quiz),
+            label: 'Exams',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.auto_stories),
