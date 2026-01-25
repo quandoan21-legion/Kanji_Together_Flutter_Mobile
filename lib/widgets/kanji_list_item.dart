@@ -55,14 +55,6 @@ class KanjiListItem extends StatelessWidget {
                   "Kunyomi: ${kanji["kunyomi"] ?? kanji["kun_pronunciation"] ?? ""}",
                   style: const TextStyle(color: Color(0xFF334155)),
                 ),
-                Text(
-                  "Level: ${kanji["level"] ?? kanji["jlpt"] ?? ""}",
-                  style: const TextStyle(color: Color(0xFF334155)),
-                ),
-                Text(
-                  "Stories: $storyCount",
-                  style: const TextStyle(color: Color(0xFF334155)),
-                ),
               ],
             ),
           ),

@@ -7,8 +7,16 @@ class KanjiApiService {
 
   const KanjiApiService({this.baseUrl = defaultBaseUrl});
 
-  Future<List<dynamic>> fetchKanjiList() async {
-    final uri = Uri.parse("$baseUrl/api/v1/kanjis");
+  Future<List<dynamic>> fetchKanjiList({String? search, int page = 0}) async {
+    final trimmedSearch = search?.trim();
+    final queryParams = <String, String>{
+      "page": page.toString(),
+    };
+    if (trimmedSearch != null && trimmedSearch.isNotEmpty) {
+      queryParams["search"] = trimmedSearch;
+    }
+    final uri = Uri.parse("$baseUrl/api/v1/kanjis")
+        .replace(queryParameters: queryParams);
     final res = await http.get(uri, headers: {
       "Accept": "application/json",
       "ngrok-skip-browser-warning": "true",
