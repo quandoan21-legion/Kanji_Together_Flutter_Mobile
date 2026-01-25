@@ -6,11 +6,13 @@ class ExamResultItem {
   final Question question;
   final int selectedAnswerId;
   final bool isCorrect;
+  final bool isUnanswered;
 
   const ExamResultItem({
     required this.question,
     required this.selectedAnswerId,
     required this.isCorrect,
+    this.isUnanswered = false,
   });
 }
 
@@ -100,7 +102,9 @@ class ExamResultsPage extends StatelessWidget {
 
   Widget _buildResultCard(ExamResultItem item) {
     final question = item.question;
-    final selectedAnswer = _answerTextFor(question, item.selectedAnswerId);
+    final selectedAnswer = item.isUnanswered
+        ? "No answer"
+        : _answerTextFor(question, item.selectedAnswerId);
     final isCorrect = item.isCorrect;
 
     return Card(
@@ -122,10 +126,14 @@ class ExamResultsPage extends StatelessWidget {
             Text("Correct answer: ${question.correctAnswer}"),
             const SizedBox(height: 8),
             Text(
-              isCorrect ? "Correct" : "Wrong",
+              item.isUnanswered
+                  ? "No answer"
+                  : (isCorrect ? "Correct" : "Wrong"),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: isCorrect ? Colors.green : Colors.red,
+                color: item.isUnanswered
+                    ? Colors.orange
+                    : (isCorrect ? Colors.green : Colors.red),
               ),
             ),
           ],

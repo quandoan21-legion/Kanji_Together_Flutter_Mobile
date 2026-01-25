@@ -29,7 +29,6 @@ class _QuestionsPageState extends State<QuestionsPage> {
   final QuestionApiService _api = const QuestionApiService();
 
   final Map<int, List<String>> _choicesByQuestionId = {};
-  final Map<int, int> _remainingSecondsByQuestionId = {};
   final Map<int, String> _selectedAnswerByQuestionId = {};
   final Set<int> _submittedQuestionIds = {};
   List<Question> _questions = [];
@@ -37,11 +36,13 @@ class _QuestionsPageState extends State<QuestionsPage> {
   bool _isLoading = false;
   bool _isStartingExam = false;
   bool _isSubmitting = false;
-  Timer? _questionTimer;
+  Timer? _examTimer;
+  DateTime? _questionStartTime;
   int? _examResultId;
   int? _activeExamId;
+  int _totalRemainingSeconds = 0;
   final List<ExamResultItem> _results = [];
-  static const int _questionDurationSeconds = 120;
+  static const int _secondsPerQuestion = 120;
 
   @override
   void initState() {
@@ -53,7 +54,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
 
   @override
   void dispose() {
-    _questionTimer?.cancel();
+    _examTimer?.cancel();
     super.dispose();
   }
 
@@ -71,12 +72,12 @@ class _QuestionsPageState extends State<QuestionsPage> {
       _questions = [];
       _currentIndex = 0;
       _choicesByQuestionId.clear();
-      _questionTimer?.cancel();
-      _remainingSecondsByQuestionId.clear();
+      _examTimer?.cancel();
       _selectedAnswerByQuestionId.clear();
       _submittedQuestionIds.clear();
       _examResultId = null;
       _activeExamId = examId;
+      _totalRemainingSeconds = 0;
       _results.clear();
     });
 
@@ -87,13 +88,11 @@ class _QuestionsPageState extends State<QuestionsPage> {
       );
       setState(() {
         _questions = questions;
-        if (questions.isNotEmpty) {
-          final first = questions.first;
-          _remainingSecondsByQuestionId[first.id] = _questionDurationSeconds;
-        }
+        _questionStartTime = questions.isEmpty ? null : DateTime.now();
+        _totalRemainingSeconds = questions.length * _secondsPerQuestion;
       });
       if (questions.isNotEmpty) {
-        _startQuestionTimer(questions.first);
+        _startExamTimer();
       }
       if (questions.isNotEmpty && _activeExamId != null) {
         await _startExam(_activeExamId!, questions.length);
@@ -142,7 +141,11 @@ class _QuestionsPageState extends State<QuestionsPage> {
     }
   }
 
-  Future<bool> _submitAnswer(Question question, String selectedAnswer) async {
+  Future<bool> _submitAnswer(
+    Question question,
+    String selectedAnswer, {
+    bool isUnanswered = false,
+  }) async {
     if (_isSubmitting || _questions.isEmpty) return false;
 
     final examResultId = _examResultId;
@@ -169,10 +172,8 @@ class _QuestionsPageState extends State<QuestionsPage> {
       return false;
     }
     final now = DateTime.now();
-    final remaining =
-        _remainingSecondsByQuestionId[question.id] ?? _questionDurationSeconds;
-    final timeTakenMs =
-        (_questionDurationSeconds - remaining) * 1000;
+    final startTime = _questionStartTime ?? now;
+    final timeTakenMs = now.difference(startTime).inMilliseconds;
 
     setState(() => _isSubmitting = true);
     try {
@@ -198,6 +199,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
           question: question,
           selectedAnswerId: selectedAnswerId,
           isCorrect: result.isCorrect,
+          isUnanswered: isUnanswered,
         ),
       );
       return true;
@@ -222,7 +224,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
       );
       return;
     }
-    _questionTimer?.cancel();
+    _examTimer?.cancel();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => ExamResultsPage(
@@ -234,11 +236,60 @@ class _QuestionsPageState extends State<QuestionsPage> {
     );
   }
 
+  Future<void> _showConfirmDialog({
+    required String title,
+    required String message,
+    required String confirmLabel,
+    required VoidCallback onConfirm,
+  }) async {
+    if (!mounted) return;
+    final shouldConfirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(confirmLabel),
+          ),
+        ],
+      ),
+    );
+    if (shouldConfirm == true && mounted) {
+      onConfirm();
+    }
+  }
+
+  Future<bool> _confirmExitAndSubmit() async {
+    await _showConfirmDialog(
+      title: "Submit Exam?",
+      message:
+          "If you go back now, your current session will be submitted. Continue?",
+      confirmLabel: "Submit",
+      onConfirm: _submitCurrentAndFinish,
+    );
+    return false;
+  }
+
+  Future<void> _confirmSubmitExam() async {
+    await _showConfirmDialog(
+      title: "Submit Exam?",
+      message: "Are you sure you want to submit the exam?",
+      confirmLabel: "Submit",
+      onConfirm: _submitCurrentAndFinish,
+    );
+  }
+
   void _setCurrentIndex(int index) {
     setState(() {
       _currentIndex = index;
+      _questionStartTime = DateTime.now();
     });
-    _startQuestionTimer(_questions[index]);
   }
 
   Future<void> _goToNextQuestion() async {
@@ -267,7 +318,12 @@ class _QuestionsPageState extends State<QuestionsPage> {
       );
       return;
     }
-    final success = await _submitAnswer(question, selected);
+    final isUnanswered = _selectedAnswerByQuestionId[question.id] == null;
+    final success = await _submitAnswer(
+      question,
+      selected,
+      isUnanswered: isUnanswered,
+    );
     if (mounted && success) {
       await _goToNextQuestion();
     }
@@ -279,13 +335,8 @@ class _QuestionsPageState extends State<QuestionsPage> {
       _finishExam();
       return;
     }
-    final selected = _selectedAnswerByQuestionId[question.id];
-    if (selected == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please select an answer.")),
-      );
-      return;
-    }
+    final selected = _selectedAnswerByQuestionId[question.id] ??
+        _autoWrongAnswerFor(question);
     final success = await _submitAnswer(question, selected);
     if (mounted && success) {
       _finishExam();
@@ -309,62 +360,61 @@ class _QuestionsPageState extends State<QuestionsPage> {
     return choices;
   }
 
-  void _startQuestionTimer(Question question) {
-    _questionTimer?.cancel();
-    if (_submittedQuestionIds.contains(question.id)) {
-      return;
-    }
-    _remainingSecondsByQuestionId.putIfAbsent(
-      question.id,
-      () => _questionDurationSeconds,
-    );
-    _questionTimer = Timer.periodic(
+  void _startExamTimer() {
+    _examTimer?.cancel();
+    if (_totalRemainingSeconds <= 0) return;
+    _examTimer = Timer.periodic(
       const Duration(seconds: 1),
       (timer) {
         if (!mounted) {
           timer.cancel();
           return;
         }
-        if (_submittedQuestionIds.contains(question.id)) {
+        if (_totalRemainingSeconds <= 0) {
+          setState(() => _totalRemainingSeconds = 0);
           timer.cancel();
+          _handleExamTimeExpired();
           return;
         }
-        final remaining = _remainingSecondsByQuestionId[question.id] ?? 0;
-        if (remaining <= 0) {
-          setState(() {
-            _remainingSecondsByQuestionId[question.id] = 0;
-          });
-          timer.cancel();
-          _handleTimeExpired(question);
-          return;
-        }
-        setState(() {
-          _remainingSecondsByQuestionId[question.id] = remaining - 1;
-        });
+        setState(() => _totalRemainingSeconds -= 1);
       },
     );
   }
 
-  Future<void> _handleTimeExpired(Question question) async {
-    if (_submittedQuestionIds.contains(question.id)) {
-      return;
-    }
-    final selected = _selectedAnswerByQuestionId[question.id];
-    if (selected != null) {
-      await _submitAnswer(question, selected);
-    } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Time's up. Moving to next question.")),
+  Future<void> _handleExamTimeExpired() async {
+    if (_questions.isEmpty) return;
+    final question = _questions[_currentIndex];
+    if (!_submittedQuestionIds.contains(question.id)) {
+      final selected = _selectedAnswerByQuestionId[question.id] ??
+          _autoWrongAnswerFor(question);
+      final isUnanswered = _selectedAnswerByQuestionId[question.id] == null;
+      await _submitAnswer(
+        question,
+        selected,
+        isUnanswered: isUnanswered,
       );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Time's up. Exam submitted.")),
+        );
+      }
     }
     if (mounted) {
-      await _goToNextQuestion();
+      _finishExam();
     }
   }
 
+  String _autoWrongAnswerFor(Question question) {
+    if (question.wrongAnswer1.isNotEmpty) return question.wrongAnswer1;
+    if (question.wrongAnswer2.isNotEmpty) return question.wrongAnswer2;
+    if (question.wrongAnswer3.isNotEmpty) return question.wrongAnswer3;
+    return question.correctAnswer;
+  }
+
   String _formatRemaining(int totalSeconds) {
-    final minutes = totalSeconds ~/ 60;
-    final seconds = totalSeconds % 60;
+    final clamped = totalSeconds < 0 ? 0 : totalSeconds;
+    final minutes = clamped ~/ 60;
+    final seconds = clamped % 60;
     final paddedSeconds = seconds.toString().padLeft(2, "0");
     return "$minutes:$paddedSeconds";
   }
@@ -374,31 +424,38 @@ class _QuestionsPageState extends State<QuestionsPage> {
     final Question? currentQuestion =
         _questions.isEmpty ? null : _questions[_currentIndex];
 
-    return Scaffold(
-      backgroundColor: _backgroundColor,
-      appBar: AppBar(
-        title: const Text("Questions"),
-        backgroundColor: _primaryColor,
-        foregroundColor: Colors.white,
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: _fetchQuestions,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (_isLoading)
-                const Center(child: CircularProgressIndicator())
-              else if (currentQuestion == null)
-                const Center(
-                  child: Text(
-                    "No questions available.",
-                    style: TextStyle(color: _primaryColor),
-                  ),
-                )
-              else
-                _buildQuestionCard(currentQuestion),
-            ],
+    return WillPopScope(
+      onWillPop: _confirmExitAndSubmit,
+      child: Scaffold(
+        backgroundColor: _backgroundColor,
+        appBar: AppBar(
+          title: const Text("Questions"),
+          backgroundColor: _primaryColor,
+          foregroundColor: Colors.white,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: _confirmExitAndSubmit,
+          ),
+        ),
+        body: SafeArea(
+          child: RefreshIndicator(
+            onRefresh: _fetchQuestions,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (_isLoading)
+                  const Center(child: CircularProgressIndicator())
+                else if (currentQuestion == null)
+                  const Center(
+                    child: Text(
+                      "No questions available.",
+                      style: TextStyle(color: _primaryColor),
+                    ),
+                  )
+                else
+                  _buildQuestionCard(currentQuestion),
+              ],
+            ),
           ),
         ),
       ),
@@ -411,8 +468,6 @@ class _QuestionsPageState extends State<QuestionsPage> {
     final index = _currentIndex + 1;
     final selected = _selectedAnswerByQuestionId[question.id];
     final isSubmitted = _submittedQuestionIds.contains(question.id);
-    final remaining =
-        _remainingSecondsByQuestionId[question.id] ?? _questionDurationSeconds;
     return Card(
       elevation: 2,
       child: Padding(
@@ -429,7 +484,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
             ),
             const SizedBox(height: 6),
             Text(
-              "Time left: ${_formatRemaining(remaining)}",
+              "Time left: ${_formatRemaining(_totalRemainingSeconds)}",
               style: const TextStyle(color: Color(0xFF334155)),
             ),
             const SizedBox(height: 8),
@@ -454,19 +509,24 @@ class _QuestionsPageState extends State<QuestionsPage> {
                                     choice;
                               });
                             },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        selected == choice ? _primaryColor : Colors.white,
-                    foregroundColor: _primaryColor,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    side: const BorderSide(color: _primaryColor),
-                  ),
-                  child: Text(
-                    choice,
-                    style: TextStyle(
-                      color: selected == choice ? Colors.white : _primaryColor,
+                  style: ButtonStyle(
+                    backgroundColor: MaterialStateProperty.resolveWith(
+                      (states) =>
+                          selected == choice ? Colors.black : Colors.white,
+                    ),
+                    foregroundColor: MaterialStateProperty.resolveWith(
+                      (states) => selected == choice
+                          ? Colors.white
+                          : _primaryColor,
+                    ),
+                    padding: MaterialStateProperty.all(
+                      const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    side: MaterialStateProperty.all(
+                      const BorderSide(color: _primaryColor),
                     ),
                   ),
+                  child: Text(choice),
                 ),
               ),
             const SizedBox(height: 8),
@@ -496,8 +556,9 @@ class _QuestionsPageState extends State<QuestionsPage> {
             ),
             const SizedBox(height: 12),
             ElevatedButton(
-              onPressed:
-                  _isSubmitting || _isStartingExam ? null : _submitCurrentAndFinish,
+              onPressed: _isSubmitting || _isStartingExam
+                  ? null
+                  : _confirmSubmitExam,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.redAccent,
                 foregroundColor: Colors.white,
