@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/question.dart';
@@ -28,15 +29,19 @@ class _QuestionsPageState extends State<QuestionsPage> {
   final QuestionApiService _api = const QuestionApiService();
 
   final Map<int, List<String>> _choicesByQuestionId = {};
+  final Map<int, int> _remainingSecondsByQuestionId = {};
+  final Map<int, String> _selectedAnswerByQuestionId = {};
+  final Set<int> _submittedQuestionIds = {};
   List<Question> _questions = [];
   int _currentIndex = 0;
   bool _isLoading = false;
   bool _isStartingExam = false;
   bool _isSubmitting = false;
-  DateTime? _questionStartTime;
+  Timer? _questionTimer;
   int? _examResultId;
   int? _activeExamId;
   final List<ExamResultItem> _results = [];
+  static const int _questionDurationSeconds = 120;
 
   @override
   void initState() {
@@ -48,6 +53,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
 
   @override
   void dispose() {
+    _questionTimer?.cancel();
     super.dispose();
   }
 
@@ -65,6 +71,10 @@ class _QuestionsPageState extends State<QuestionsPage> {
       _questions = [];
       _currentIndex = 0;
       _choicesByQuestionId.clear();
+      _questionTimer?.cancel();
+      _remainingSecondsByQuestionId.clear();
+      _selectedAnswerByQuestionId.clear();
+      _submittedQuestionIds.clear();
       _examResultId = null;
       _activeExamId = examId;
       _results.clear();
@@ -77,8 +87,14 @@ class _QuestionsPageState extends State<QuestionsPage> {
       );
       setState(() {
         _questions = questions;
-        _questionStartTime = questions.isEmpty ? null : DateTime.now();
+        if (questions.isNotEmpty) {
+          final first = questions.first;
+          _remainingSecondsByQuestionId[first.id] = _questionDurationSeconds;
+        }
       });
+      if (questions.isNotEmpty) {
+        _startQuestionTimer(questions.first);
+      }
       if (questions.isNotEmpty && _activeExamId != null) {
         await _startExam(_activeExamId!, questions.length);
       }
@@ -126,15 +142,15 @@ class _QuestionsPageState extends State<QuestionsPage> {
     }
   }
 
-  Future<void> _submitAnswer(String selectedAnswer) async {
-    if (_isSubmitting || _questions.isEmpty) return;
+  Future<bool> _submitAnswer(Question question, String selectedAnswer) async {
+    if (_isSubmitting || _questions.isEmpty) return false;
 
     final examResultId = _examResultId;
     if (examResultId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Exam has not started yet.")),
       );
-      return;
+      return false;
     }
 
     final userId = context.read<AuthProvider>().user?.id;
@@ -142,20 +158,21 @@ class _QuestionsPageState extends State<QuestionsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Missing user id.")),
       );
-      return;
+      return false;
     }
 
-    final question = _questions[_currentIndex];
     final selectedAnswerId = _selectedAnswerIdFor(question, selectedAnswer);
     if (selectedAnswerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Invalid answer selection.")),
       );
-      return;
+      return false;
     }
     final now = DateTime.now();
-    final startTime = _questionStartTime ?? now;
-    final timeTakenMs = now.difference(startTime).inMilliseconds;
+    final remaining =
+        _remainingSecondsByQuestionId[question.id] ?? _questionDurationSeconds;
+    final timeTakenMs =
+        (_questionDurationSeconds - remaining) * 1000;
 
     setState(() => _isSubmitting = true);
     try {
@@ -167,7 +184,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
         timeTakenMs: timeTakenMs,
         answeredAt: now,
       );
-      if (!mounted) return;
+      if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -175,6 +192,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
           ),
         ),
       );
+      _submittedQuestionIds.add(question.id);
       _results.add(
         ExamResultItem(
           question: question,
@@ -182,12 +200,13 @@ class _QuestionsPageState extends State<QuestionsPage> {
           isCorrect: result.isCorrect,
         ),
       );
-      _goToNextQuestion();
+      return true;
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Failed to submit answer: $e")),
       );
+      return false;
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
@@ -195,30 +214,82 @@ class _QuestionsPageState extends State<QuestionsPage> {
     }
   }
 
-  void _goToNextQuestion() {
-    if (_currentIndex + 1 >= _questions.length) {
-      final examId = _activeExamId ?? _resolveExamId();
-      if (examId == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Missing exam id.")),
-        );
-        return;
-      }
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => ExamResultsPage(
-            results: List.of(_results),
-            examId: examId,
-            questionType: widget.questionType,
-          ),
-        ),
+  void _finishExam() {
+    final examId = _activeExamId ?? _resolveExamId();
+    if (examId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Missing exam id.")),
       );
       return;
     }
+    _questionTimer?.cancel();
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => ExamResultsPage(
+          results: List.of(_results),
+          examId: examId,
+          questionType: widget.questionType,
+        ),
+      ),
+    );
+  }
+
+  void _setCurrentIndex(int index) {
     setState(() {
-      _currentIndex += 1;
-      _questionStartTime = DateTime.now();
+      _currentIndex = index;
     });
+    _startQuestionTimer(_questions[index]);
+  }
+
+  Future<void> _goToNextQuestion() async {
+    if (_currentIndex + 1 >= _questions.length) {
+      _finishExam();
+      return;
+    }
+    _setCurrentIndex(_currentIndex + 1);
+  }
+
+  Future<void> _goToPreviousQuestion() async {
+    if (_currentIndex == 0) return;
+    _setCurrentIndex(_currentIndex - 1);
+  }
+
+  Future<void> _submitCurrentAndMoveNext() async {
+    final question = _questions[_currentIndex];
+    if (_submittedQuestionIds.contains(question.id)) {
+      await _goToNextQuestion();
+      return;
+    }
+    final selected = _selectedAnswerByQuestionId[question.id];
+    if (selected == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please select an answer.")),
+      );
+      return;
+    }
+    final success = await _submitAnswer(question, selected);
+    if (mounted && success) {
+      await _goToNextQuestion();
+    }
+  }
+
+  Future<void> _submitCurrentAndFinish() async {
+    final question = _questions[_currentIndex];
+    if (_submittedQuestionIds.contains(question.id)) {
+      _finishExam();
+      return;
+    }
+    final selected = _selectedAnswerByQuestionId[question.id];
+    if (selected == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please select an answer.")),
+      );
+      return;
+    }
+    final success = await _submitAnswer(question, selected);
+    if (mounted && success) {
+      _finishExam();
+    }
   }
 
   int? _selectedAnswerIdFor(Question question, String selectedAnswer) {
@@ -236,6 +307,66 @@ class _QuestionsPageState extends State<QuestionsPage> {
     choices.shuffle();
     _choicesByQuestionId[question.id] = choices;
     return choices;
+  }
+
+  void _startQuestionTimer(Question question) {
+    _questionTimer?.cancel();
+    if (_submittedQuestionIds.contains(question.id)) {
+      return;
+    }
+    _remainingSecondsByQuestionId.putIfAbsent(
+      question.id,
+      () => _questionDurationSeconds,
+    );
+    _questionTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (timer) {
+        if (!mounted) {
+          timer.cancel();
+          return;
+        }
+        if (_submittedQuestionIds.contains(question.id)) {
+          timer.cancel();
+          return;
+        }
+        final remaining = _remainingSecondsByQuestionId[question.id] ?? 0;
+        if (remaining <= 0) {
+          setState(() {
+            _remainingSecondsByQuestionId[question.id] = 0;
+          });
+          timer.cancel();
+          _handleTimeExpired(question);
+          return;
+        }
+        setState(() {
+          _remainingSecondsByQuestionId[question.id] = remaining - 1;
+        });
+      },
+    );
+  }
+
+  Future<void> _handleTimeExpired(Question question) async {
+    if (_submittedQuestionIds.contains(question.id)) {
+      return;
+    }
+    final selected = _selectedAnswerByQuestionId[question.id];
+    if (selected != null) {
+      await _submitAnswer(question, selected);
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Time's up. Moving to next question.")),
+      );
+    }
+    if (mounted) {
+      await _goToNextQuestion();
+    }
+  }
+
+  String _formatRemaining(int totalSeconds) {
+    final minutes = totalSeconds ~/ 60;
+    final seconds = totalSeconds % 60;
+    final paddedSeconds = seconds.toString().padLeft(2, "0");
+    return "$minutes:$paddedSeconds";
   }
 
   @override
@@ -278,6 +409,10 @@ class _QuestionsPageState extends State<QuestionsPage> {
     final choices = _choicesForQuestion(question);
     final total = _questions.length;
     final index = _currentIndex + 1;
+    final selected = _selectedAnswerByQuestionId[question.id];
+    final isSubmitted = _submittedQuestionIds.contains(question.id);
+    final remaining =
+        _remainingSecondsByQuestionId[question.id] ?? _questionDurationSeconds;
     return Card(
       elevation: 2,
       child: Padding(
@@ -292,6 +427,11 @@ class _QuestionsPageState extends State<QuestionsPage> {
                 color: _primaryColor,
               ),
             ),
+            const SizedBox(height: 6),
+            Text(
+              "Time left: ${_formatRemaining(remaining)}",
+              style: const TextStyle(color: Color(0xFF334155)),
+            ),
             const SizedBox(height: 8),
             Text(
               question.questionText,
@@ -303,18 +443,68 @@ class _QuestionsPageState extends State<QuestionsPage> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: ElevatedButton(
                   onPressed:
-                      _isSubmitting || _isStartingExam || _examResultId == null
+                      _isSubmitting ||
+                              _isStartingExam ||
+                              _examResultId == null ||
+                              isSubmitted
                           ? null
-                          : () => _submitAnswer(choice),
+                          : () {
+                              setState(() {
+                                _selectedAnswerByQuestionId[question.id] =
+                                    choice;
+                              });
+                            },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor:
+                        selected == choice ? _primaryColor : Colors.white,
                     foregroundColor: _primaryColor,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     side: const BorderSide(color: _primaryColor),
                   ),
-                  child: Text(choice),
+                  child: Text(
+                    choice,
+                    style: TextStyle(
+                      color: selected == choice ? Colors.white : _primaryColor,
+                    ),
+                  ),
                 ),
               ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed:
+                        _currentIndex == 0 ? null : _goToPreviousQuestion,
+                    child: const Text("Back"),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _isSubmitting || _isStartingExam
+                        ? null
+                        : _submitCurrentAndMoveNext,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _primaryColor,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text("Next"),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed:
+                  _isSubmitting || _isStartingExam ? null : _submitCurrentAndFinish,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              child: const Text("Submit Exam"),
+            ),
             if (_isSubmitting) ...[
               const SizedBox(height: 8),
               const LinearProgressIndicator(),
