@@ -8,6 +8,7 @@ class KanjiListBody extends StatelessWidget {
   final Map<int, int> storyCountByKanjiId;
   final Future<KanjiAttemptSummary> Function(int kanjiId)
       attemptSummaryFetcher;
+  final ScrollController? scrollController;
 
   const KanjiListBody({
     super.key,
@@ -15,6 +16,7 @@ class KanjiListBody extends StatelessWidget {
     required this.kanjiList,
     required this.storyCountByKanjiId,
     required this.attemptSummaryFetcher,
+    this.scrollController,
   });
 
   @override
@@ -33,6 +35,7 @@ class KanjiListBody extends StatelessWidget {
     }
 
     return ListView.builder(
+      controller: scrollController,
       itemCount: kanjiList.length,
       itemBuilder: (context, index) {
         final kanji = kanjiList[index] as Map<String, dynamic>;

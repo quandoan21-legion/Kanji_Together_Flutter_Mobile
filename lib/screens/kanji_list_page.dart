@@ -16,14 +16,19 @@ class KanjiListPage extends StatefulWidget {
 class _KanjiListPageState extends State<KanjiListPage> {
   static const Color _primaryColor = Color(0xFF0B1020);
   static const Color _backgroundColor = Color(0xFFF8FAFC);
+  static const int _pageSize = 20;
 
   List<dynamic> kanjiList = [];
   bool isLoading = true;
+  bool _isLoadingMore = false;
+  bool _hasMore = true;
+  int _currentPage = 0;
 
   final KanjiApiService _api = const KanjiApiService();
   final Map<int, int> _storyCountByKanjiId = {};
   final Map<int, KanjiAttemptSummary> _attemptSummaryByKanjiId = {};
   final Map<int, Future<KanjiAttemptSummary>> _attemptSummaryFutures = {};
+  final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
 
@@ -31,11 +36,14 @@ class _KanjiListPageState extends State<KanjiListPage> {
   void initState() {
     super.initState();
     fetchKanji();
+    _scrollController.addListener(_onScroll);
   }
 
   Future<void> fetchKanji({String? search, int page = 0}) async {
     if (page == 0) {
       setState(() => isLoading = true);
+    } else {
+      setState(() => _isLoadingMore = true);
     }
 
     try {
@@ -56,20 +64,30 @@ class _KanjiListPageState extends State<KanjiListPage> {
       setState(() {
         if (page == 0) {
           kanjiList = List<dynamic>.from(list);
+          _currentPage = 0;
+          _hasMore = list.length >= _pageSize;
+          _attemptSummaryByKanjiId.clear();
+          _attemptSummaryFutures.clear();
         } else {
           kanjiList = [
             ...kanjiList,
             ...List<dynamic>.from(list),
           ];
+          _currentPage = page;
+          _hasMore = list.length >= _pageSize;
         }
         _storyCountByKanjiId
           ..clear()
           ..addAll(counts);
         isLoading = false;
+        _isLoadingMore = false;
       });
     } catch (e) {
       if (mounted) {
-        setState(() => isLoading = false);
+        setState(() {
+          isLoading = false;
+          _isLoadingMore = false;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text("Failed to load kanji: $e")),
         );
@@ -94,6 +112,21 @@ class _KanjiListPageState extends State<KanjiListPage> {
   void _onSearchSubmitted(String value) {
     _searchDebounce?.cancel();
     _applySearch(value);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    if (_isLoadingMore || isLoading || !_hasMore) return;
+    final threshold = 200.0;
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - threshold) {
+      fetchKanji(
+        search: _searchController.text.trim().isEmpty
+            ? null
+            : _searchController.text.trim(),
+        page: _currentPage + 1,
+      );
+    }
   }
 
   Future<KanjiAttemptSummary> _loadAttemptSummary(
@@ -128,6 +161,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
   void dispose() {
     _searchDebounce?.cancel();
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -193,6 +227,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
               isLoading: isLoading,
               kanjiList: kanjiList,
               storyCountByKanjiId: _storyCountByKanjiId,
+              scrollController: _scrollController,
               attemptSummaryFetcher: (kanjiId) =>
                   _loadAttemptSummary(kanjiId, userId),
             ),
