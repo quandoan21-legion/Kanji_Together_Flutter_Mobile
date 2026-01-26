@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../config/api_config.dart';
+import '../models/kanji_attempt_summary.dart';
 
 class KanjiApiService {
-  static const String defaultBaseUrl = "https://454fbe6db3b4.ngrok-free.app";
+  static const String defaultBaseUrl = ApiConfig.baseUrl;
   final String baseUrl;
 
   const KanjiApiService({this.baseUrl = defaultBaseUrl});
@@ -28,6 +30,31 @@ class KanjiApiService {
 
     final decoded = jsonDecode(res.body);
     return _extractKanjiList(decoded);
+  }
+
+  Future<KanjiAttemptSummary> fetchKanjiAttemptSummary({
+    required int kanjiId,
+    int? userId,
+  }) async {
+    final queryParams = <String, String>{};
+    if (userId != null) {
+      queryParams["userId"] = userId.toString();
+    }
+    final uri = Uri.parse("$baseUrl/api/kanji/$kanjiId/attempts").replace(
+      queryParameters: queryParams.isEmpty ? null : queryParams,
+    );
+    final res = await http.get(uri, headers: {
+      "Accept": "application/json",
+      "ngrok-skip-browser-warning": "true",
+    });
+
+    if (res.statusCode != 200) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+
+    final decoded = jsonDecode(res.body);
+    final attempts = _extractAttempts(decoded);
+    return KanjiAttemptSummary.fromAttempts(attempts);
   }
 
   Future<int> createKanjiCharacter(Map<String, dynamic> data) async {
@@ -135,6 +162,20 @@ class KanjiApiService {
     if (decoded is List) return decoded;
     if (decoded is Map<String, dynamic>) {
       final data = decoded["data"];
+      if (data is List) return data;
+    }
+    return [];
+  }
+
+  List<dynamic> _extractAttempts(dynamic decoded) {
+    if (decoded is Map<String, dynamic>) {
+      final attempts = decoded["attempts"];
+      if (attempts is List) return attempts;
+      final data = decoded["data"];
+      if (data is Map<String, dynamic>) {
+        final inner = data["attempts"];
+        if (inner is List) return inner;
+      }
       if (data is List) return data;
     }
     return [];

@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/kanji_attempt_summary.dart';
+import '../providers/auth_provider.dart';
 import '../services/kanji_api_service.dart';
 import '../widgets/kanji_list_body.dart';
 
@@ -19,6 +22,8 @@ class _KanjiListPageState extends State<KanjiListPage> {
 
   final KanjiApiService _api = const KanjiApiService();
   final Map<int, int> _storyCountByKanjiId = {};
+  final Map<int, KanjiAttemptSummary> _attemptSummaryByKanjiId = {};
+  final Map<int, Future<KanjiAttemptSummary>> _attemptSummaryFutures = {};
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
 
@@ -91,6 +96,34 @@ class _KanjiListPageState extends State<KanjiListPage> {
     _applySearch(value);
   }
 
+  Future<KanjiAttemptSummary> _loadAttemptSummary(
+    int kanjiId,
+    int? userId,
+  ) {
+    final cached = _attemptSummaryByKanjiId[kanjiId];
+    if (cached != null) {
+      return Future.value(cached);
+    }
+    final inflight = _attemptSummaryFutures[kanjiId];
+    if (inflight != null) {
+      return inflight;
+    }
+    if (userId == null) {
+      return Future.value(const KanjiAttemptSummary(total: 0, correct: 0, wrong: 0));
+    }
+    final future = _api
+        .fetchKanjiAttemptSummary(kanjiId: kanjiId, userId: userId)
+        .then((summary) {
+      _attemptSummaryByKanjiId[kanjiId] = summary;
+      return summary;
+    }).catchError((error) {
+      _attemptSummaryFutures.remove(kanjiId);
+      throw error;
+    });
+    _attemptSummaryFutures[kanjiId] = future;
+    return future;
+  }
+
   @override
   void dispose() {
     _searchDebounce?.cancel();
@@ -144,6 +177,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final userId = context.watch<AuthProvider>().user?.id;
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
@@ -159,6 +193,8 @@ class _KanjiListPageState extends State<KanjiListPage> {
               isLoading: isLoading,
               kanjiList: kanjiList,
               storyCountByKanjiId: _storyCountByKanjiId,
+              attemptSummaryFetcher: (kanjiId) =>
+                  _loadAttemptSummary(kanjiId, userId),
             ),
           ),
         ],

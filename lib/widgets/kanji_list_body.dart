@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'kanji_list_item.dart';
+import '../models/kanji_attempt_summary.dart';
 
 class KanjiListBody extends StatelessWidget {
   final bool isLoading;
   final List<dynamic> kanjiList;
   final Map<int, int> storyCountByKanjiId;
+  final Future<KanjiAttemptSummary> Function(int kanjiId)
+      attemptSummaryFetcher;
 
   const KanjiListBody({
     super.key,
     required this.isLoading,
     required this.kanjiList,
     required this.storyCountByKanjiId,
+    required this.attemptSummaryFetcher,
   });
 
   @override
@@ -34,10 +38,13 @@ class KanjiListBody extends StatelessWidget {
         final kanji = kanjiList[index] as Map<String, dynamic>;
         final id = kanji["id"];
         final kanjiId = id is int ? id : int.tryParse(id?.toString() ?? "");
-        final storyCount = kanjiId == null ? 0 : (storyCountByKanjiId[kanjiId] ?? 0);
+        final storyCount =
+            kanjiId == null ? 0 : (storyCountByKanjiId[kanjiId] ?? 0);
         return KanjiListItem(
           kanji: kanji,
           storyCount: storyCount,
+          attemptSummaryFuture:
+              kanjiId == null ? null : attemptSummaryFetcher(kanjiId),
         );
       },
     );

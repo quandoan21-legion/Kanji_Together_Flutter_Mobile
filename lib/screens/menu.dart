@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import 'package:flutter/material.dart';
+import '../config/api_config.dart';
 import '../widgets/custom_text_field.dart';
 
 class HomePage extends StatefulWidget {
@@ -31,7 +32,7 @@ class _HomePageState extends State<HomePage> {
     };
 
     final response = await http.post(
-      Uri.parse("https://454fbe6db3b4.ngrok-free.app/api/students"),
+      Uri.parse("${ApiConfig.baseUrl}/api/students"),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode(data)
     );

@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import '../models/kanji_attempt_summary.dart';
 import '../screens/kanji_detail_page.dart';
 
 class KanjiListItem extends StatelessWidget {
   final Map<String, dynamic> kanji;
   final int storyCount;
+  final Future<KanjiAttemptSummary>? attemptSummaryFuture;
 
   const KanjiListItem({
     super.key,
     required this.kanji,
     required this.storyCount,
+    this.attemptSummaryFuture,
   });
 
   @override
@@ -55,6 +58,41 @@ class KanjiListItem extends StatelessWidget {
                   "Kunyomi: ${kanji["kunyomi"] ?? kanji["kun_pronunciation"] ?? ""}",
                   style: const TextStyle(color: Color(0xFF334155)),
                 ),
+                if (attemptSummaryFuture != null) ...[
+                  const SizedBox(height: 8),
+                  FutureBuilder<KanjiAttemptSummary>(
+                    future: attemptSummaryFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState ==
+                          ConnectionState.waiting) {
+                        return _buildAttemptBadges(
+                          const KanjiAttemptSummary(
+                            total: 0,
+                            correct: 0,
+                            wrong: 0,
+                          ),
+                          isPlaceholder: true,
+                        );
+                      }
+                      if (snapshot.hasError) {
+                        return const Text(
+                          "Attempts unavailable",
+                          style: TextStyle(
+                            color: Color(0xFF64748B),
+                            fontSize: 12,
+                          ),
+                        );
+                      }
+                      final summary = snapshot.data ??
+                          const KanjiAttemptSummary(
+                            total: 0,
+                            correct: 0,
+                            wrong: 0,
+                          );
+                      return _buildAttemptBadges(summary);
+                    },
+                  ),
+                ],
               ],
             ),
           ),
@@ -81,6 +119,59 @@ class KanjiListItem extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAttemptBadges(
+    KanjiAttemptSummary summary, {
+    bool isPlaceholder = false,
+  }) {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        _buildBadge(
+          label: "Attempts",
+          value: isPlaceholder ? "--" : summary.total.toString(),
+          background: const Color(0xFFE2E8F0),
+          foreground: const Color(0xFF0F172A),
+        ),
+        _buildBadge(
+          label: "Correct",
+          value: isPlaceholder ? "--" : summary.correct.toString(),
+          background: const Color(0xFFDCFCE7),
+          foreground: const Color(0xFF166534),
+        ),
+        _buildBadge(
+          label: "Fail",
+          value: isPlaceholder ? "--" : summary.wrong.toString(),
+          background: const Color(0xFFFEE2E2),
+          foreground: const Color(0xFF991B1B),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBadge({
+    required String label,
+    required String value,
+    required Color background,
+    required Color foreground,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        "$label $value",
+        style: TextStyle(
+          color: foreground,
+          fontWeight: FontWeight.w600,
+          fontSize: 11,
+        ),
       ),
     );
   }

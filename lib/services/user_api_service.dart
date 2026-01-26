@@ -4,10 +4,11 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../config/api_config.dart';
 import '../models/auth_user.dart';
 
 class UserApiService {
-  static const String defaultBaseUrl = 'https://454fbe6db3b4.ngrok-free.app';
+  static const String defaultBaseUrl = ApiConfig.baseUrl;
 
   final String baseUrl;
   final http.Client _client;

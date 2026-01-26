@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../config/api_config.dart';
 import '../models/exam_attempt_answer.dart';
 import '../models/question.dart';
 
 class QuestionApiService {
-  static const String defaultBaseUrl = "https://454fbe6db3b4.ngrok-free.app";
+  static const String defaultBaseUrl = ApiConfig.baseUrl;
   final String baseUrl;
 
   const QuestionApiService({this.baseUrl = defaultBaseUrl});
