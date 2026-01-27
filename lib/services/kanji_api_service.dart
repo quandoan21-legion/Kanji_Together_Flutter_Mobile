@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import '../models/kanji_attempt_summary.dart';
+import '../models/kanji_mastery.dart';
 
 class KanjiApiService {
   static const String defaultBaseUrl = ApiConfig.baseUrl;
@@ -30,6 +31,21 @@ class KanjiApiService {
 
     final decoded = jsonDecode(res.body);
     return _extractKanjiList(decoded);
+  }
+
+  Future<Map<String, dynamic>> fetchKanjiDetail({required int kanjiId}) async {
+    final uri = Uri.parse("$baseUrl/api/v1/kanjis/$kanjiId");
+    final res = await http.get(uri, headers: {
+      "Accept": "application/json",
+      "ngrok-skip-browser-warning": "true",
+    });
+
+    if (res.statusCode != 200) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+
+    final decoded = jsonDecode(res.body);
+    return _extractKanjiMap(decoded);
   }
 
   Future<KanjiAttemptSummary> fetchKanjiAttemptSummary({
@@ -140,6 +156,27 @@ class KanjiApiService {
     return _extractKanjiList(decoded);
   }
 
+  Future<KanjiMastery?> fetchKanjiMastery({
+    required int userId,
+    required int kanjiId,
+  }) async {
+    final uri = Uri.parse("$baseUrl/api/users/$userId/kanji/$kanjiId/mastery");
+    final res = await http.get(uri, headers: {
+      "Accept": "application/json",
+      "ngrok-skip-browser-warning": "true",
+    });
+
+    if (res.statusCode != 200) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+
+    final decoded = jsonDecode(res.body);
+    if (decoded is Map<String, dynamic>) {
+      return KanjiMastery.fromJson(decoded);
+    }
+    return null;
+  }
+
   Future<String> generateAiStory(Map<String, dynamic> data) async {
     final response = await http.post(
       Uri.parse("$baseUrl/api/v1/ai-kanji/generate"),
@@ -179,6 +216,15 @@ class KanjiApiService {
       if (data is List) return data;
     }
     return [];
+  }
+
+  Map<String, dynamic> _extractKanjiMap(dynamic decoded) {
+    if (decoded is Map<String, dynamic>) {
+      final data = decoded["data"];
+      if (data is Map<String, dynamic>) return data;
+      return decoded;
+    }
+    return {};
   }
 
   int? _parseKanjiId(String body) {

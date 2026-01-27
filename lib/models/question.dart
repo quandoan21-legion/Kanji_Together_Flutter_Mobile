@@ -20,12 +20,18 @@ class Question {
   factory Question.fromJson(Map<String, dynamic> json) {
     return Question(
       id: _parseId(json["id"]),
-      questionType: (json["question_type"] ?? "").toString(),
-      questionText: (json["question_text"] ?? "").toString(),
-      correctAnswer: (json["correct_answer"] ?? "").toString(),
-      wrongAnswer1: (json["wrong_answer_1"] ?? "").toString(),
-      wrongAnswer2: (json["wrong_answer_2"] ?? "").toString(),
-      wrongAnswer3: (json["wrong_answer_3"] ?? "").toString(),
+      questionType:
+          (json["question_type"] ?? json["questionType"] ?? "").toString(),
+      questionText:
+          (json["question_text"] ?? json["questionText"] ?? "").toString(),
+      correctAnswer:
+          (json["correct_answer"] ?? json["correctAnswer"] ?? "").toString(),
+      wrongAnswer1:
+          (json["wrong_answer_1"] ?? json["wrongAnswer1"] ?? "").toString(),
+      wrongAnswer2:
+          (json["wrong_answer_2"] ?? json["wrongAnswer2"] ?? "").toString(),
+      wrongAnswer3:
+          (json["wrong_answer_3"] ?? json["wrongAnswer3"] ?? "").toString(),
     );
   }
 

@@ -40,6 +40,63 @@ class QuestionApiService {
         .toList();
   }
 
+  Future<List<Question>> fetchQuestionsByKanji({required int kanjiId}) async {
+    final uri = Uri.parse("$baseUrl/api/v1/questions/kanji/$kanjiId");
+    final res = await http.get(uri, headers: {
+      "Accept": "application/json",
+      "ngrok-skip-browser-warning": "true",
+    });
+
+    if (res.statusCode != 200) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+
+    final decoded = jsonDecode(res.body);
+    final list = _extractList(decoded);
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(Question.fromJson)
+        .toList();
+  }
+
+  Future<void> submitQuestionAttempt({
+    required int userId,
+    required int questionId,
+    required bool correct,
+    required String selectedAnswer,
+    required int timeSpentMs,
+    required DateTime answeredAt,
+  }) async {
+    final payload = {
+      "userId": userId,
+      "questionId": questionId,
+      "correct": correct,
+      "selectedAnswer": selectedAnswer,
+      "timeSpentMs": timeSpentMs,
+      "answeredAt": answeredAt.toIso8601String(),
+      "user_id": userId,
+      "question_id": questionId,
+      "is_correct": correct,
+      "selected_answer": selectedAnswer,
+      "time_spent_ms": timeSpentMs,
+      "answered_at": answeredAt.toIso8601String(),
+    };
+
+    final res = await http.post(
+      Uri.parse("$baseUrl/api/attempts"),
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "ngrok-skip-browser-warning": "true",
+      },
+      body: jsonEncode(payload),
+    );
+
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+  }
+
   Future<int> startExam({
     required int userId,
     required int examId,

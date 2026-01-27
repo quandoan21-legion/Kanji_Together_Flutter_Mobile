@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'kanji_list_item.dart';
 import '../models/kanji_attempt_summary.dart';
+import '../models/kanji_mastery.dart';
 
 class KanjiListBody extends StatelessWidget {
   final bool isLoading;
@@ -8,6 +9,8 @@ class KanjiListBody extends StatelessWidget {
   final Map<int, int> storyCountByKanjiId;
   final Future<KanjiAttemptSummary> Function(int kanjiId)
       attemptSummaryFetcher;
+  final Future<KanjiMastery?> Function(int kanjiId)? masteryFetcher;
+  final Future<void> Function(Map<String, dynamic> kanji)? onOpenDetail;
   final ScrollController? scrollController;
 
   const KanjiListBody({
@@ -16,6 +19,8 @@ class KanjiListBody extends StatelessWidget {
     required this.kanjiList,
     required this.storyCountByKanjiId,
     required this.attemptSummaryFetcher,
+    this.masteryFetcher,
+    this.onOpenDetail,
     this.scrollController,
   });
 
@@ -48,6 +53,11 @@ class KanjiListBody extends StatelessWidget {
           storyCount: storyCount,
           attemptSummaryFuture:
               kanjiId == null ? null : attemptSummaryFetcher(kanjiId),
+          masteryFuture: kanjiId == null || masteryFetcher == null
+              ? null
+              : masteryFetcher!(kanjiId),
+          onOpenDetail:
+              onOpenDetail == null ? null : () => onOpenDetail!(kanji),
         );
       },
     );

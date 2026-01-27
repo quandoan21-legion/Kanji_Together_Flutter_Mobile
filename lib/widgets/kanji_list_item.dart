@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import '../models/kanji_attempt_summary.dart';
+import '../models/kanji_mastery.dart';
 import '../screens/kanji_detail_page.dart';
 
 class KanjiListItem extends StatelessWidget {
   final Map<String, dynamic> kanji;
   final int storyCount;
   final Future<KanjiAttemptSummary>? attemptSummaryFuture;
+  final Future<KanjiMastery?>? masteryFuture;
+  final Future<void> Function()? onOpenDetail;
 
   const KanjiListItem({
     super.key,
     required this.kanji,
     required this.storyCount,
     this.attemptSummaryFuture,
+    this.masteryFuture,
+    this.onOpenDetail,
   });
 
   @override
@@ -28,8 +33,12 @@ class KanjiListItem extends StatelessWidget {
       child: Stack(
         children: [
           ListTile(
-            onTap: () {
-              Navigator.of(context).push(
+            onTap: () async {
+              if (onOpenDetail != null) {
+                await onOpenDetail!();
+                return;
+              }
+              await Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => KanjiDetailPage(kanji: kanji),
                 ),
@@ -118,6 +127,27 @@ class KanjiListItem extends StatelessWidget {
               ),
             ),
           ),
+          Positioned(
+            top: 0,
+            left: 0,
+            child: masteryFuture == null
+                ? const SizedBox.shrink()
+                : FutureBuilder<KanjiMastery?>(
+                    future: masteryFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState ==
+                          ConnectionState.waiting) {
+                        return _buildMasteryBadge("--");
+                      }
+                      if (snapshot.hasError || snapshot.data == null) {
+                        return _buildMasteryBadge("-");
+                      }
+                      return _buildMasteryBadge(
+                        "L${snapshot.data!.masteryLevel}",
+                      );
+                    },
+                  ),
+          ),
         ],
       ),
     );
@@ -171,6 +201,27 @@ class KanjiListItem extends StatelessWidget {
           color: foreground,
           fontWeight: FontWeight.w600,
           fontSize: 11,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMasteryBadge(String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: const BoxDecoration(
+        color: Color(0xFF1E293B),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(12),
+          bottomRight: Radius.circular(12),
+        ),
+      ),
+      child: Text(
+        "M $value",
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+          fontSize: 12,
         ),
       ),
     );
