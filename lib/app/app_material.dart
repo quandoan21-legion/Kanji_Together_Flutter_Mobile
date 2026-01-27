@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 // This widget chooses the home screen for the app.
 import 'app_home.dart';
+import 'app_navigator.dart';
 
 // This widget owns the MaterialApp configuration.
 class AppMaterial extends StatelessWidget {
@@ -15,12 +16,15 @@ class AppMaterial extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // MaterialApp is the top-level widget for a Material-style app.
-    return const MaterialApp(
+    return MaterialApp(
       // This hides the debug banner in the top right corner.
       debugShowCheckedModeBanner: false,
 
       // This chooses the first screen the user sees.
-      home: AppHome(),
+      home: const AppHome(),
+
+      // This key allows navigation from services like notifications.
+      navigatorKey: appNavigatorKey,
     );
   }
 }

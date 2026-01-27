@@ -2,14 +2,19 @@
 // It keeps notification code out of the UI layer.
 
 // This gives access to push notification APIs.
+import 'dart:convert';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 // This gives access to debugPrint for simple logging.
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 // This gives access to local notification APIs.
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 // This provides the Android notification channel settings.
 import 'notification_constants.dart';
+import '../app/app_navigator.dart';
+import '../screens/questions_page.dart';
 
 // This class wraps all notification setup steps.
 class NotificationInitializer {
@@ -134,6 +139,7 @@ class NotificationInitializer {
       debugPrint(
         'Notification opened from terminated: ${initialMessage.messageId}',
       );
+      _handleNotificationNavigation(initialMessage.data);
     }
   }
 
@@ -141,6 +147,17 @@ class NotificationInitializer {
   void _handleNotificationTap(NotificationResponse response) {
     // This logs the payload for simple debugging.
     debugPrint('Notification tapped: ${response.payload}');
+    if (response.payload == null || response.payload!.isEmpty) {
+      return;
+    }
+    try {
+      final decoded = jsonDecode(response.payload!);
+      if (decoded is Map<String, dynamic>) {
+        _handleNotificationNavigation(decoded);
+      }
+    } catch (_) {
+      debugPrint('Notification payload is not valid JSON.');
+    }
   }
 
   // This handles messages when the app is in the foreground.
@@ -164,6 +181,29 @@ class NotificationInitializer {
   void _handleNotificationOpenFromBackground(RemoteMessage message) {
     // This logs the message id for debugging.
     debugPrint('Notification opened from background: ${message.messageId}');
+    _handleNotificationNavigation(message.data);
+  }
+
+  void _handleNotificationNavigation(Map<String, dynamic> data) {
+    final type = data['type']?.toString();
+    if (type != 'daily_exam') {
+      return;
+    }
+    final examIdRaw = data['examId'] ?? data['exam_id'];
+    final examId =
+        examIdRaw is int ? examIdRaw : int.tryParse(examIdRaw?.toString() ?? '');
+    if (examId == null) {
+      debugPrint('Missing examId in notification payload.');
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      appNavigatorKey.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => QuestionsPage(examId: examId),
+        ),
+      );
+    });
   }
 
   // This displays a notification using Android channel details.
@@ -207,7 +247,7 @@ class NotificationInitializer {
       // This passes the full details object to the plugin.
       details,
       // This attaches raw data for tap handling.
-      payload: message.data.toString(),
+      payload: jsonEncode(message.data),
     );
   }
 }

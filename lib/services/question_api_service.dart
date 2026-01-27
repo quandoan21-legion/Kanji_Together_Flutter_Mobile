@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import '../models/exam_attempt_answer.dart';
@@ -111,6 +112,8 @@ class QuestionApiService {
       },
       body: jsonEncode(payload),
     );
+
+    debugPrint("Batch attempts response: ${res.statusCode} ${res.body}");
 
     if (res.statusCode != 200 && res.statusCode != 201) {
       throw Exception("HTTP ${res.statusCode}: ${res.body}");
