@@ -1,23 +1,28 @@
 // This provider owns authentication state for the app.
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/auth_tokens.dart';
 import '../models/auth_user.dart';
 import '../services/auth_api_service.dart';
+import '../services/device_api_service.dart';
 import '../services/secure_token_storage.dart';
 import '../services/user_api_service.dart';
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({
     AuthApiService? apiService,
+    DeviceApiService? deviceApiService,
     SecureTokenStorage? storage,
     UserApiService? userApiService,
   })  : _apiService = apiService ?? AuthApiService(),
+        _deviceApiService = deviceApiService ?? DeviceApiService(),
         _storage = storage ?? SecureTokenStorage(),
         _userApiService = userApiService ?? UserApiService();
 
   final AuthApiService _apiService;
+  final DeviceApiService _deviceApiService;
   final SecureTokenStorage _storage;
   final UserApiService _userApiService;
 
@@ -80,6 +85,7 @@ class AuthProvider extends ChangeNotifier {
       _tokens = result.$2;
       await _storage.saveUser(_user!);
       await _storage.saveTokens(_tokens!);
+      await registerDeviceToken();
       _errorMessage = null;
     } on Exception catch (error) {
       _errorMessage = error.toString();
@@ -103,6 +109,7 @@ class AuthProvider extends ChangeNotifier {
       _tokens = result.$2;
       await _storage.saveUser(_user!);
       await _storage.saveTokens(_tokens!);
+      await registerDeviceToken();
       _errorMessage = null;
     } on Exception catch (error) {
       _errorMessage = error.toString();
@@ -116,6 +123,7 @@ class AuthProvider extends ChangeNotifier {
     _setLoading(true);
     try {
       await _refreshAccessToken();
+      await registerDeviceToken();
       _errorMessage = null;
     } on Exception catch (error) {
       await _storage.clearAll();
@@ -140,6 +148,55 @@ class AuthProvider extends ChangeNotifier {
       _tokens = null;
       _errorMessage = null;
       _setLoading(false);
+    }
+  }
+
+  Future<void> registerDeviceToken({
+    String? deviceId,
+    String? appVersion,
+  }) async {
+    final accessToken = _tokens?.accessToken;
+    if (accessToken == null) {
+      debugPrint('Device token sync skipped: missing access token.');
+      return;
+    }
+
+    final fcmToken = await FirebaseMessaging.instance.getToken();
+    if (fcmToken == null || fcmToken.isEmpty) {
+      debugPrint('Device token sync skipped: missing FCM token.');
+      return;
+    }
+
+    try {
+      debugPrint('Registering device token: $fcmToken');
+      await _deviceApiService.registerDeviceToken(
+        accessToken: accessToken,
+        fcmToken: fcmToken,
+        platform: _devicePlatform(),
+        deviceId: deviceId,
+        appVersion: appVersion,
+      );
+      debugPrint('Device token registered successfully.');
+    } catch (_) {
+      // Best-effort only; registration can retry later.
+      debugPrint('Device token registration failed.');
+    }
+  }
+
+  String _devicePlatform() {
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.iOS:
+        return "IOS";
+      case TargetPlatform.android:
+        return "ANDROID";
+      case TargetPlatform.fuchsia:
+        return "ANDROID";
+      case TargetPlatform.linux:
+        return "ANDROID";
+      case TargetPlatform.macOS:
+        return "IOS";
+      case TargetPlatform.windows:
+        return "ANDROID";
     }
   }
 

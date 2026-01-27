@@ -14,6 +14,7 @@ class KanjiApiService {
     final trimmedSearch = search?.trim();
     final queryParams = <String, String>{
       "page": page.toString(),
+      "status": "ACTIVE",
     };
     if (trimmedSearch != null && trimmedSearch.isNotEmpty) {
       queryParams["search"] = trimmedSearch;

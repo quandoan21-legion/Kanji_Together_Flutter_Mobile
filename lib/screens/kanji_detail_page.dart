@@ -213,6 +213,23 @@ class _KanjiDetailPageState extends State<KanjiDetailPage> {
                     fontSize: 12,
                   ),
                 ),
+              )
+            else
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E293B),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: const Text(
+                  "Unlearned",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
               ),
             const SizedBox(height: 8),
             if (meaning.isNotEmpty)

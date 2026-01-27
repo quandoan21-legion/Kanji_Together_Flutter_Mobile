@@ -140,7 +140,7 @@ class KanjiListItem extends StatelessWidget {
                         return _buildMasteryBadge("--");
                       }
                       if (snapshot.hasError || snapshot.data == null) {
-                        return _buildMasteryBadge("-");
+                        return _buildMasteryBadge("Unlearned");
                       }
                       return _buildMasteryBadge(
                         "L${snapshot.data!.masteryLevel}",
