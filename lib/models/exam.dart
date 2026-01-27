@@ -18,6 +18,7 @@ class Exam {
       name: (json["name"] ?? "").toString(),
       totalQuestion: _toNullableInt(
         json["totalQuestion"] ??
+            json["total_questions"] ??
             json["total_question"] ??
             questionsCount,
       ),

@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "kanji.together.android"
-    compileSdk = 34
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

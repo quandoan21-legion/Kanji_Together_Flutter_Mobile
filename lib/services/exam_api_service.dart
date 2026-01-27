@@ -28,11 +28,35 @@ class ExamApiService {
         .toList();
   }
 
+  Future<Map<String, dynamic>> fetchExamDetail({required int examId}) async {
+    final uri = Uri.parse("$baseUrl/api/v1/exams/$examId");
+    final res = await http.get(uri, headers: {
+      "Accept": "application/json",
+      "ngrok-skip-browser-warning": "true",
+    });
+
+    if (res.statusCode != 200) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+
+    final decoded = jsonDecode(res.body);
+    if (decoded is Map<String, dynamic>) {
+      return decoded;
+    }
+    throw Exception("Invalid exam detail response.");
+  }
+
   List<dynamic> _extractList(dynamic decoded) {
     if (decoded is List) return decoded;
     if (decoded is Map<String, dynamic>) {
+      final content = decoded["content"];
+      if (content is List) return content;
       final data = decoded["data"];
       if (data is List) return data;
+      if (data is Map<String, dynamic>) {
+        final innerContent = data["content"];
+        if (innerContent is List) return innerContent;
+      }
     }
     return [];
   }

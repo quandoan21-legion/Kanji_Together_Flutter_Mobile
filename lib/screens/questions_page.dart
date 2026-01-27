@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/question.dart';
 import '../providers/auth_provider.dart';
 import 'exam_results_page.dart';
+import '../services/exam_api_service.dart';
 import '../services/question_api_service.dart';
 
 class QuestionsPage extends StatefulWidget {
@@ -27,19 +29,19 @@ class _QuestionsPageState extends State<QuestionsPage> {
   static const Color _backgroundColor = Color(0xFFF8FAFC);
 
   final QuestionApiService _api = const QuestionApiService();
+  final ExamApiService _examApi = const ExamApiService();
 
   final Map<int, List<String>> _choicesByQuestionId = {};
   final Map<int, String> _selectedAnswerByQuestionId = {};
   final Set<int> _submittedQuestionIds = {};
+  final List<_ExamAttempt> _attempts = [];
   List<Question> _questions = [];
   int _currentIndex = 0;
   bool _isLoading = false;
-  bool _isStartingExam = false;
   bool _isSubmitting = false;
+  bool _isSubmittingBatch = false;
   Timer? _examTimer;
   DateTime? _questionStartTime;
-  int? _examResultId;
-  int? _activeExamId;
   int _totalRemainingSeconds = 0;
   final List<ExamResultItem> _results = [];
   static const int _secondsPerQuestion = 120;
@@ -75,17 +77,13 @@ class _QuestionsPageState extends State<QuestionsPage> {
       _examTimer?.cancel();
       _selectedAnswerByQuestionId.clear();
       _submittedQuestionIds.clear();
-      _examResultId = null;
-      _activeExamId = examId;
       _totalRemainingSeconds = 0;
       _results.clear();
+      _attempts.clear();
     });
 
     try {
-      final questions = await _api.fetchQuestions(
-        examId: examId,
-        type: widget.questionType,
-      );
+      final questions = await _loadQuestionsForExam(examId);
       setState(() {
         _questions = questions;
         _questionStartTime = questions.isEmpty ? null : DateTime.now();
@@ -93,9 +91,6 @@ class _QuestionsPageState extends State<QuestionsPage> {
       });
       if (questions.isNotEmpty) {
         _startExamTimer();
-      }
-      if (questions.isNotEmpty && _activeExamId != null) {
-        await _startExam(_activeExamId!, questions.length);
       }
     } catch (e) {
       if (!mounted) return;
@@ -109,36 +104,22 @@ class _QuestionsPageState extends State<QuestionsPage> {
     }
   }
 
-  Future<void> _startExam(int examId, int totalQuestion) async {
-    if (_isStartingExam) return;
-
-    final userId = context.read<AuthProvider>().user?.id;
-    if (userId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Missing user id.")),
-      );
-      return;
-    }
-
-    setState(() => _isStartingExam = true);
-    try {
-      final id = await _api.startExam(
-        userId: userId,
+  Future<List<Question>> _loadQuestionsForExam(int examId) async {
+    if (widget.questionType != null && widget.questionType!.isNotEmpty) {
+      return _api.fetchQuestions(
         examId: examId,
-        totalQuestion: totalQuestion,
+        type: widget.questionType,
       );
-      if (!mounted) return;
-      setState(() => _examResultId = id);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to start exam: $e")),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isStartingExam = false);
-      }
     }
+    final detail = await _examApi.fetchExamDetail(examId: examId);
+    final fullQuestions = detail["fullQuestions"] ?? detail["full_questions"];
+    if (fullQuestions is List) {
+      return fullQuestions
+          .whereType<Map<String, dynamic>>()
+          .map(Question.fromJson)
+          .toList();
+    }
+    return [];
   }
 
   Future<bool> _submitAnswer(
@@ -147,14 +128,6 @@ class _QuestionsPageState extends State<QuestionsPage> {
     bool isUnanswered = false,
   }) async {
     if (_isSubmitting || _questions.isEmpty) return false;
-
-    final examResultId = _examResultId;
-    if (examResultId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Exam has not started yet.")),
-      );
-      return false;
-    }
 
     final userId = context.read<AuthProvider>().user?.id;
     if (userId == null) {
@@ -174,31 +147,30 @@ class _QuestionsPageState extends State<QuestionsPage> {
     final now = DateTime.now();
     final startTime = _questionStartTime ?? now;
     final timeTakenMs = now.difference(startTime).inMilliseconds;
+    final isCorrect = selectedAnswerId == 1;
 
     setState(() => _isSubmitting = true);
     try {
-      final result = await _api.submitAnswer(
-        examResultId: examResultId,
-        userId: userId,
-        questionId: question.id,
-        selectedAnswerId: selectedAnswerId,
-        timeTakenMs: timeTakenMs,
-        answeredAt: now,
-      );
       if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "Answer saved.",
-          ),
+      _attempts.add(
+        _ExamAttempt(
+          userId: userId,
+          questionId: question.id,
+          correct: isCorrect,
+          selectedAnswer: _selectedLetterFor(selectedAnswerId),
+          timeSpentMs: timeTakenMs,
+          answeredAt: now,
         ),
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Answer saved.")),
       );
       _submittedQuestionIds.add(question.id);
       _results.add(
         ExamResultItem(
           question: question,
           selectedAnswerId: selectedAnswerId,
-          isCorrect: result.isCorrect,
+          isCorrect: isCorrect,
           isUnanswered: isUnanswered,
         ),
       );
@@ -216,8 +188,8 @@ class _QuestionsPageState extends State<QuestionsPage> {
     }
   }
 
-  void _finishExam() {
-    final examId = _activeExamId ?? _resolveExamId();
+  Future<void> _finishExam() async {
+    final examId = _resolveExamId();
     if (examId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Missing exam id.")),
@@ -225,6 +197,12 @@ class _QuestionsPageState extends State<QuestionsPage> {
       return;
     }
     _examTimer?.cancel();
+    final submitted = await _submitBatchAttempts();
+    if (!submitted && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Failed to submit exam attempts.")),
+      );
+    }
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => ExamResultsPage(
@@ -294,7 +272,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
 
   Future<void> _goToNextQuestion() async {
     if (_currentIndex + 1 >= _questions.length) {
-      _finishExam();
+      await _finishExam();
       return;
     }
     _setCurrentIndex(_currentIndex + 1);
@@ -332,14 +310,14 @@ class _QuestionsPageState extends State<QuestionsPage> {
   Future<void> _submitCurrentAndFinish() async {
     final question = _questions[_currentIndex];
     if (_submittedQuestionIds.contains(question.id)) {
-      _finishExam();
+      await _finishExam();
       return;
     }
     final selected = _selectedAnswerByQuestionId[question.id] ??
         _autoWrongAnswerFor(question);
     final success = await _submitAnswer(question, selected);
     if (mounted && success) {
-      _finishExam();
+      await _finishExam();
     }
   }
 
@@ -349,6 +327,46 @@ class _QuestionsPageState extends State<QuestionsPage> {
     if (selectedAnswer == question.wrongAnswer2) return 3;
     if (selectedAnswer == question.wrongAnswer3) return 4;
     return null;
+  }
+
+  String _selectedLetterFor(int selectedAnswerId) {
+    switch (selectedAnswerId) {
+      case 1:
+        return "A";
+      case 2:
+        return "B";
+      case 3:
+        return "C";
+      case 4:
+        return "D";
+      default:
+        return "";
+    }
+  }
+
+  Future<bool> _submitBatchAttempts() async {
+    if (_attempts.isEmpty || _isSubmittingBatch) return true;
+    setState(() => _isSubmittingBatch = true);
+    try {
+      final payload = _attempts.map((attempt) => attempt.toJson()).toList();
+      final jsonPayload = {
+        "attempts": payload,
+      };
+      debugPrint(
+        "Submitting exam attempts batch: ${payload.length} attempts.",
+      );
+      debugPrint("Payload: ${jsonEncode(jsonPayload)}");
+      await _api.submitAttemptsBatch(
+        attempts: payload,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmittingBatch = false);
+      }
+    }
   }
 
   List<String> _choicesForQuestion(Question question) {
@@ -400,7 +418,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
       }
     }
     if (mounted) {
-      _finishExam();
+      await _finishExam();
     }
   }
 
@@ -498,10 +516,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: ElevatedButton(
                   onPressed:
-                      _isSubmitting ||
-                              _isStartingExam ||
-                              _examResultId == null ||
-                              isSubmitted
+                      _isSubmitting || _isSubmittingBatch || isSubmitted
                           ? null
                           : () {
                               setState(() {
@@ -542,7 +557,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: _isSubmitting || _isStartingExam
+                    onPressed: _isSubmitting || _isSubmittingBatch
                         ? null
                         : _submitCurrentAndMoveNext,
                     style: ElevatedButton.styleFrom(
@@ -556,7 +571,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
             ),
             const SizedBox(height: 12),
             ElevatedButton(
-              onPressed: _isSubmitting || _isStartingExam
+              onPressed: _isSubmitting || _isSubmittingBatch
                   ? null
                   : _confirmSubmitExam,
               style: ElevatedButton.styleFrom(
@@ -567,6 +582,10 @@ class _QuestionsPageState extends State<QuestionsPage> {
               child: const Text("Submit Exam"),
             ),
             if (_isSubmitting) ...[
+              const SizedBox(height: 8),
+              const LinearProgressIndicator(),
+            ],
+            if (_isSubmittingBatch) ...[
               const SizedBox(height: 8),
               const LinearProgressIndicator(),
             ],
@@ -588,4 +607,31 @@ class _QuestionsPageState extends State<QuestionsPage> {
     }
     return null;
   }
+}
+
+class _ExamAttempt {
+  final int userId;
+  final int questionId;
+  final bool correct;
+  final String selectedAnswer;
+  final int timeSpentMs;
+  final DateTime answeredAt;
+
+  const _ExamAttempt({
+    required this.userId,
+    required this.questionId,
+    required this.correct,
+    required this.selectedAnswer,
+    required this.timeSpentMs,
+    required this.answeredAt,
+  });
+
+  Map<String, dynamic> toJson() => {
+        "userId": userId,
+        "questionId": questionId,
+        "correct": correct,
+        "selectedAnswer": selectedAnswer,
+        "timeSpentMs": timeSpentMs,
+        "answeredAt": answeredAt.toIso8601String(),
+      };
 }

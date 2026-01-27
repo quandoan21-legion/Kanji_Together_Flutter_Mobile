@@ -97,6 +97,26 @@ class QuestionApiService {
     }
   }
 
+  Future<void> submitAttemptsBatch({
+    required List<Map<String, dynamic>> attempts,
+  }) async {
+    if (attempts.isEmpty) return;
+    final payload = {"attempts": attempts};
+    final res = await http.post(
+      Uri.parse("$baseUrl/api/attempts/batch"),
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "ngrok-skip-browser-warning": "true",
+      },
+      body: jsonEncode(payload),
+    );
+
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+  }
+
   Future<int> startExam({
     required int userId,
     required int examId,
@@ -181,8 +201,14 @@ class QuestionApiService {
   List<dynamic> _extractList(dynamic decoded) {
     if (decoded is List) return decoded;
     if (decoded is Map<String, dynamic>) {
+      final content = decoded["content"];
+      if (content is List) return content;
       final data = decoded["data"];
       if (data is List) return data;
+      if (data is Map<String, dynamic>) {
+        final innerContent = data["content"];
+        if (innerContent is List) return innerContent;
+      }
     }
     return [];
   }
