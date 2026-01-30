@@ -1,5 +1,5 @@
 ---
-description: Preview server start, stop, and status check. Local development server management.
+description: Quản lý server, xem trước dự án, khởi động/dừng
 ---
 
 # /preview - Preview Management
@@ -74,7 +74,8 @@ Which one? (default: 1)
 Auto preview uses `auto_preview.py` script:
 
 ```bash
-python .agent/scripts/auto_preview.py start [path] [port]
+python .agent/scripts/auto_preview.py start [port]
 python .agent/scripts/auto_preview.py stop
 python .agent/scripts/auto_preview.py status
 ```
+

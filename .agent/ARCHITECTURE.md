@@ -1,13 +1,14 @@
 # Antigravity Kit Architecture
 
-> **Version 5.0** - Comprehensive AI Agent Capability Expansion Toolkit
+> Comprehensive AI Agent Capability Expansion Toolkit
 
 ---
 
 ## 📋 Overview
 
 Antigravity Kit is a modular system consisting of:
-- **19 Specialist Agents** - Role-based AI personas
+
+- **20 Specialist Agents** - Role-based AI personas
 - **36 Skills** - Domain-specific knowledge modules
 - **11 Workflows** - Slash command procedures
 
@@ -15,10 +16,11 @@ Antigravity Kit is a modular system consisting of:
 
 ## 🏗️ Directory Structure
 
-```
+```plaintext
 .agent/
 ├── ARCHITECTURE.md          # This file
-├── agents/                  # 19 Specialist Agents
+├── CONCEPTS.md              # Rule, Skill, Workflow definitions
+├── agents/                  # 20 Specialist Agents
 ├── skills/                  # 36 Skills
 ├── workflows/               # 11 Slash Commands
 ├── rules/                   # Global Rules
@@ -27,31 +29,34 @@ Antigravity Kit is a modular system consisting of:
 
 ---
 
-## 🤖 Agents (19)
+## 🤖 Agents (13 Master Specialists)
 
-Specialist AI personas for different domains.
+| Agent | Role | Responsibility |
+| ----- | ---- | -------------- |
+| `orchestrator` | **The Director** | Strategic flow & Final Operation |
+| `quality-inspector` | **The Gatekeeper** | Inspection, Validation & Audit (The Final Gate) |
+| `project-planner` | **The Architect** | Strategy, Requirements & MVP Mapping |
+| `backend-specialist` | **Worker** | Logic, API & Database (SQL Master) |
+| `frontend-specialist`| **Worker** | UI, UX & Web Performance |
+| `security-auditor` | **Worker** | Defensive & Offensive Security |
+| `test-engineer` | **Worker** | Test Infrastructure & TDD |
+| `cloud-architect` | **Worker** | CI/CD, Cloud & Deployment |
+| `codebase-expert` | **Worker** | Analysis & Refactoring |
+| `mobile-developer` | **Worker** | Full-stack Mobile Development |
+| `game-developer` | **Worker** | Immersive Experiences |
+| `debugger` | **Worker** | Troubleshooting & Hotfixing |
+| `seo-specialist` | **Worker** | Growth & Search Optimization |
 
-| Agent | Focus | Skills Used |
-|-------|-------|-------------|
-| `orchestrator` | Multi-agent coordination | parallel-agents, behavioral-modes |
-| `project-planner` | Discovery, task planning | brainstorming, plan-writing, architecture |
-| `frontend-specialist` | Web UI/UX | frontend-design, react-patterns, tailwind-patterns |
-| `backend-specialist` | API, business logic | api-patterns, nodejs-best-practices, database-design |
-| `database-architect` | Schema, SQL | database-design, prisma-expert |
-| `mobile-developer` | iOS, Android, RN | mobile-design |
-| `game-developer` | Game logic, mechanics | game-development |
-| `devops-engineer` | CI/CD, Docker | deployment-procedures, docker-expert |
-| `security-auditor` | Security compliance | vulnerability-scanner, red-team-tactics |
-| `penetration-tester` | Offensive security | red-team-tactics |
-| `test-engineer` | Testing strategies | testing-patterns, tdd-workflow, webapp-testing |
-| `debugger` | Root cause analysis | systematic-debugging |
-| `performance-optimizer` | Speed, Web Vitals | performance-profiling |
-| `seo-specialist` | Ranking, visibility | seo-fundamentals, geo-fundamentals |
-| `documentation-writer` | Manuals, docs | documentation-templates |
-| `product-manager` | Requirements, user stories | plan-writing, brainstorming |
-| `qa-automation-engineer` | E2E testing, CI pipelines | webapp-testing, testing-patterns |
-| `code-archaeologist` | Legacy code, refactoring | clean-code, code-review-checklist |
-| `explorer-agent` | Codebase analysis | - |
+---
+
+### 🔄 4-Step Management Cycle (PDCA)
+
+System operates on the classic management framework to ensure continuous quality:
+
+1.  **PLAN (Lập kế hoạch)**: `project-planner` - Defines MVP, PRD, and creates the execution blueprint.
+2.  **DO (Thực hiện)**: **Worker Agents** (Backend, Frontend, etc.) - Build the features according to the plan.
+3.  **CHECK (Kiểm tra & Đánh giá)**: `quality-inspector` - Independent audit, running tests, and validating success criteria.
+4.  **ACT (Điều chỉnh & Vận hành)**: `orchestrator` - Refines the output based on audit results or triggers the final operation.
 
 ---
 
@@ -60,43 +65,49 @@ Specialist AI personas for different domains.
 Modular knowledge domains that agents can load on-demand. based on task context.
 
 ### Frontend & UI
+
 | Skill | Description |
-|-------|-------------|
-| `react-patterns` | React hooks, state, performance |
-| `nextjs-best-practices` | App Router, Server Components |
+| ----- | ----------- |
+| `nextjs-react-expert` | React & Next.js performance optimization (Vercel - 57 rules) |
+| `web-design-guidelines` | Web UI audit - 100+ rules for accessibility, UX, performance (Vercel) |
 | `tailwind-patterns` | Tailwind CSS v4 utilities |
 | `frontend-design` | UI/UX patterns, design systems |
 | `ui-ux-pro-max` | 50 styles, 21 palettes, 50 fonts |
 
 ### Backend & API
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `api-patterns` | REST, GraphQL, tRPC |
 | `nestjs-expert` | NestJS modules, DI, decorators |
 | `nodejs-best-practices` | Node.js async, modules |
 | `python-patterns` | Python standards, FastAPI |
 
 ### Database
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `database-design` | Schema design, optimization |
 | `prisma-expert` | Prisma ORM, migrations |
 
 ### TypeScript/JavaScript
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `typescript-expert` | Type-level programming, performance |
 
 ### Cloud & Infrastructure
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `docker-expert` | Containerization, Compose |
 | `deployment-procedures` | CI/CD, deploy workflows |
 | `server-management` | Infrastructure management |
 
 ### Testing & Quality
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `testing-patterns` | Jest, Vitest, strategies |
 | `webapp-testing` | E2E, Playwright |
 | `tdd-workflow` | Test-driven development |
@@ -104,44 +115,51 @@ Modular knowledge domains that agents can load on-demand. based on task context.
 | `lint-and-validate` | Linting, validation |
 
 ### Security
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `vulnerability-scanner` | Security auditing, OWASP |
 | `red-team-tactics` | Offensive security |
 
 ### Architecture & Planning
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `app-builder` | Full-stack app scaffolding |
 | `architecture` | System design patterns |
 | `plan-writing` | Task planning, breakdown |
 | `brainstorming` | Socratic questioning |
 
 ### Mobile
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `mobile-design` | Mobile UI/UX patterns |
 
 ### Game Development
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `game-development` | Game logic, mechanics |
 
 ### SEO & Growth
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `seo-fundamentals` | SEO, E-E-A-T, Core Web Vitals |
 | `geo-fundamentals` | GenAI optimization |
 
 ### Shell/CLI
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `bash-linux` | Linux commands, scripting |
 | `powershell-windows` | Windows PowerShell |
 
 ### Other
+
 | Skill | Description |
-|-------|-------------|
+| ----- | ----------- |
 | `clean-code` | Coding standards (Global) |
 | `behavioral-modes` | Agent personas |
 | `parallel-agents` | Multi-agent patterns |
@@ -158,7 +176,7 @@ Modular knowledge domains that agents can load on-demand. based on task context.
 Slash command procedures. Invoke with `/command`.
 
 | Command | Description |
-|---------|-------------|
+| ------- | ----------- |
 | `/brainstorm` | Socratic discovery |
 | `/create` | Create new features |
 | `/debug` | Debug issues |
@@ -175,7 +193,7 @@ Slash command procedures. Invoke with `/command`.
 
 ## 🎯 Skill Loading Protocol
 
-```
+```plaintext
 User Request → Skill Description Match → Load SKILL.md
                                             ↓
                                     Read references/
@@ -185,7 +203,7 @@ User Request → Skill Description Match → Load SKILL.md
 
 ### Skill Structure
 
-```
+```plaintext
 skill-name/
 ├── SKILL.md           # (Required) Metadata & instructions
 ├── scripts/           # (Optional) Python/Bash scripts
@@ -196,7 +214,7 @@ skill-name/
 ### Enhanced Skills (with scripts/references)
 
 | Skill | Files | Coverage |
-|-------|-------|----------|
+| ----- | ----- | -------- |
 | `typescript-expert` | 5 | Utility types, tsconfig, cheatsheet |
 | `ui-ux-pro-max` | 27 | 50 styles, 21 palettes, 50 fonts |
 | `app-builder` | 20 | Full-stack scaffolding |
@@ -210,7 +228,7 @@ Master validation scripts that orchestrate skill-level scripts.
 ### Master Scripts
 
 | Script | Purpose | When to Use |
-|--------|---------|-------------|
+| ------ | ------- | ----------- |
 | `checklist.py` | Priority-based validation (Core checks) | Development, pre-commit |
 | `verify_all.py` | Comprehensive verification (All checks) | Pre-deployment, releases |
 
@@ -227,6 +245,7 @@ python .agent/scripts/verify_all.py . --url http://localhost:3000
 ### What They Check
 
 **checklist.py** (Core checks):
+
 - Security (vulnerabilities, secrets)
 - Code Quality (lint, types)
 - Schema Validation
@@ -235,6 +254,7 @@ python .agent/scripts/verify_all.py . --url http://localhost:3000
 - SEO Check
 
 **verify_all.py** (Full suite):
+
 - Everything in checklist.py PLUS:
 - Lighthouse (Core Web Vitals)
 - Playwright E2E
@@ -249,8 +269,8 @@ For details, see [scripts/README.md](scripts/README.md)
 ## 📊 Statistics
 
 | Metric | Value |
-|--------|-------|
-| **Total Agents** | 19 |
+| ------ | ----- |
+| **Total Agents** | 20 |
 | **Total Skills** | 36 |
 | **Total Workflows** | 11 |
 | **Total Scripts** | 2 (master) + 18 (skill-level) |
@@ -261,8 +281,8 @@ For details, see [scripts/README.md](scripts/README.md)
 ## 🔗 Quick Reference
 
 | Need | Agent | Skills |
-|------|-------|--------|
-| Web App | `frontend-specialist` | react-patterns, nextjs-best-practices |
+| ---- | ----- | ------ |
+| Web App | `frontend-specialist` | nextjs-react-expert, frontend-design |
 | API | `backend-specialist` | api-patterns, nodejs-best-practices |
 | Mobile | `mobile-developer` | mobile-design |
 | Database | `database-architect` | database-design, prisma-expert |

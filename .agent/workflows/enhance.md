@@ -1,5 +1,5 @@
 ---
-description: Add or update features in existing application. Used for iterative development.
+description: Cập nhật tính năng, phát triển lặp lại, nâng cấp app
 ---
 
 # /enhance - Update Application
@@ -15,7 +15,7 @@ This command adds features or makes updates to existing application.
 ### Steps:
 
 1. **Understand Current State**
-   - Load project state with `session_manager.py`
+   - Load project state with `python .agent/scripts/session_manager.py info`
    - Understand existing features, tech stack
 
 2. **Plan Changes**

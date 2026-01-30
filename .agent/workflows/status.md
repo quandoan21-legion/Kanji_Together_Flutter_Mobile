@@ -1,5 +1,5 @@
 ---
-description: Display agent and project status. Progress tracking and status board.
+description: Trạng thái dự án, tiến độ Agent, dashboard
 ---
 
 # /status - Show Status
@@ -82,5 +82,5 @@ Show current project and agent status.
 ## Technical
 
 Status uses these scripts:
-- `session_manager.py status`
-- `auto_preview.py status`
+- `python .agent/scripts/session_manager.py status`
+- `python .agent/scripts/auto_preview.py status`

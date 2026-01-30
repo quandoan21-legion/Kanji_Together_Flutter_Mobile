@@ -1,5 +1,5 @@
 ---
-description: Coordinate multiple agents for complex tasks. Use for multi-perspective analysis, comprehensive reviews, or tasks requiring different domain expertise.
+description: Điều phối Agent, giải quyết phức tạp, đa cấu trúc
 ---
 
 # Multi-Agent Orchestration
@@ -192,7 +192,7 @@ Combine all agent outputs into unified report.
 [Original task summary]
 
 ### Mode
-[Current Claude Code mode: plan/edit/ask]
+[Current Antigravity Agent mode: plan/edit/ask]
 
 ### Agents Invoked (MINIMUM 3)
 | # | Agent | Focus Area | Status |
