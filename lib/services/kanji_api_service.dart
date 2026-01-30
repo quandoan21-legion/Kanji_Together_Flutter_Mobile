@@ -10,10 +10,15 @@ class KanjiApiService {
 
   const KanjiApiService({this.baseUrl = defaultBaseUrl});
 
-  Future<List<dynamic>> fetchKanjiList({String? search, int page = 0}) async {
+  Future<List<dynamic>> fetchKanjiList({
+    String? search,
+    int page = 0,
+    int size = 20,
+  }) async {
     final trimmedSearch = search?.trim();
     final queryParams = <String, String>{
       "page": page.toString(),
+      "size": size.toString(),
       "status": "ACTIVE",
     };
     if (trimmedSearch != null && trimmedSearch.isNotEmpty) {
@@ -200,6 +205,10 @@ class KanjiApiService {
     if (decoded is List) return decoded;
     if (decoded is Map<String, dynamic>) {
       final data = decoded["data"];
+      if (data is Map<String, dynamic>) {
+        final kanjis = data["kanjis"];
+        if (kanjis is List) return kanjis;
+      }
       if (data is List) return data;
     }
     return [];

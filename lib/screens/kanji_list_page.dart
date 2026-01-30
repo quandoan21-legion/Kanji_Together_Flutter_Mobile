@@ -40,7 +40,6 @@ class _KanjiListPageState extends State<KanjiListPage> {
   void initState() {
     super.initState();
     fetchKanji();
-    _scrollController.addListener(_onScroll);
   }
 
   Future<void> fetchKanji({String? search, int page = 0}) async {
@@ -52,7 +51,11 @@ class _KanjiListPageState extends State<KanjiListPage> {
 
     try {
       final results = await Future.wait([
-        _api.fetchKanjiList(search: search, page: page),
+        _api.fetchKanjiList(
+          search: search,
+          page: page,
+          size: _pageSize,
+        ),
         _api.fetchKanjiStories(),
       ]);
       final list = results[0];
@@ -120,19 +123,14 @@ class _KanjiListPageState extends State<KanjiListPage> {
     _applySearch(value);
   }
 
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
+  void _handleLoadMore() {
     if (_isLoadingMore || isLoading || !_hasMore) return;
-    final threshold = 200.0;
-    final position = _scrollController.position;
-    if (position.pixels >= position.maxScrollExtent - threshold) {
-      fetchKanji(
-        search: _searchController.text.trim().isEmpty
-            ? null
-            : _searchController.text.trim(),
-        page: _currentPage + 1,
-      );
-    }
+    fetchKanji(
+      search: _searchController.text.trim().isEmpty
+          ? null
+          : _searchController.text.trim(),
+      page: _currentPage + 1,
+    );
   }
 
   Future<KanjiAttemptSummary> _loadAttemptSummary(
@@ -262,6 +260,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
               kanjiList: kanjiList,
               storyCountByKanjiId: _storyCountByKanjiId,
               scrollController: _scrollController,
+              onLoadMore: _handleLoadMore,
               attemptSummaryFetcher: (kanjiId) =>
                   _loadAttemptSummary(kanjiId, userId),
               masteryFetcher: (kanjiId) => _loadMastery(kanjiId, userId),

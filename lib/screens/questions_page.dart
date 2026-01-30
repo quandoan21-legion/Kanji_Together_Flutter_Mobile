@@ -372,7 +372,10 @@ class _QuestionsPageState extends State<QuestionsPage> {
   List<String> _choicesForQuestion(Question question) {
     final cached = _choicesByQuestionId[question.id];
     if (cached != null) return cached;
-    final choices = List<String>.from(question.allAnswers);
+    final choices = question.allAnswers
+        .map((choice) => choice.trim())
+        .where((choice) => choice.isNotEmpty)
+        .toList();
     choices.shuffle();
     _choicesByQuestionId[question.id] = choices;
     return choices;

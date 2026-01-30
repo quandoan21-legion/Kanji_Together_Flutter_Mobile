@@ -12,6 +12,7 @@ class KanjiListBody extends StatelessWidget {
   final Future<KanjiMastery?> Function(int kanjiId)? masteryFetcher;
   final Future<void> Function(Map<String, dynamic> kanji)? onOpenDetail;
   final ScrollController? scrollController;
+  final VoidCallback? onLoadMore;
 
   const KanjiListBody({
     super.key,
@@ -22,6 +23,7 @@ class KanjiListBody extends StatelessWidget {
     this.masteryFetcher,
     this.onOpenDetail,
     this.scrollController,
+    this.onLoadMore,
   });
 
   @override
@@ -43,6 +45,11 @@ class KanjiListBody extends StatelessWidget {
       controller: scrollController,
       itemCount: kanjiList.length,
       itemBuilder: (context, index) {
+        if (onLoadMore != null && index >= kanjiList.length - 5) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            onLoadMore!();
+          });
+        }
         final kanji = kanjiList[index] as Map<String, dynamic>;
         final id = kanji["id"];
         final kanjiId = id is int ? id : int.tryParse(id?.toString() ?? "");

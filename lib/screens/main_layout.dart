@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'form_page.dart';
 import 'kanji_list_page.dart';
 import 'kanji_story_page.dart';
+import 'lessons_page.dart';
 import 'profile_page.dart';
 import 'exams_page.dart';
 import 'package:provider/provider.dart';
@@ -21,6 +22,7 @@ class _MainLayoutState extends State<MainLayout> {
     final pages = [
       const FormPage(),
       const KanjiListPage(),
+      const LessonsPage(),
       const ExamsPage(),
       const KanjiStoryPage(),
       const ProfilePage(),
@@ -46,6 +48,10 @@ class _MainLayoutState extends State<MainLayout> {
           BottomNavigationBarItem(
             icon: Icon(Icons.list),
             label: 'List',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.menu_book),
+            label: 'Lessons',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.quiz),
