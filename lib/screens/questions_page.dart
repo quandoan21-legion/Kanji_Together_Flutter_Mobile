@@ -111,6 +111,10 @@ class _QuestionsPageState extends State<QuestionsPage> {
         type: widget.questionType,
       );
     }
+    final apiQuestions = await _api.fetchQuestions(examId: examId);
+    if (apiQuestions.isNotEmpty) {
+      return apiQuestions;
+    }
     final detail = await _examApi.fetchExamDetail(examId: examId);
     final fullQuestions = detail["fullQuestions"] ?? detail["full_questions"];
     if (fullQuestions is List) {
@@ -119,7 +123,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
           .map(Question.fromJson)
           .toList();
     }
-    return [];
+    return apiQuestions;
   }
 
   Future<bool> _submitAnswer(
@@ -161,9 +165,6 @@ class _QuestionsPageState extends State<QuestionsPage> {
           timeSpentMs: timeTakenMs,
           answeredAt: now,
         ),
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Answer saved.")),
       );
       _submittedQuestionIds.add(question.id);
       _results.add(
@@ -514,7 +515,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
               style: const TextStyle(fontSize: 18),
             ),
             const SizedBox(height: 16),
-            for (final choice in choices)
+            for (int i = 0; i < choices.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: ElevatedButton(
@@ -524,16 +525,16 @@ class _QuestionsPageState extends State<QuestionsPage> {
                           : () {
                               setState(() {
                                 _selectedAnswerByQuestionId[question.id] =
-                                    choice;
+                                    choices[i];
                               });
                             },
                   style: ButtonStyle(
                     backgroundColor: MaterialStateProperty.resolveWith(
                       (states) =>
-                          selected == choice ? Colors.black : Colors.white,
+                          selected == choices[i] ? Colors.black : Colors.white,
                     ),
                     foregroundColor: MaterialStateProperty.resolveWith(
-                      (states) => selected == choice
+                      (states) => selected == choices[i]
                           ? Colors.white
                           : _primaryColor,
                     ),
@@ -544,7 +545,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
                       const BorderSide(color: _primaryColor),
                     ),
                   ),
-                  child: Text(choice),
+                  child: Text("${String.fromCharCode('A'.codeUnitAt(0) + i)}. ${choices[i]}"),
                 ),
               ),
             const SizedBox(height: 8),

@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../models/kanji_attempt_summary.dart';
-import '../models/kanji_mastery.dart';
 import '../providers/auth_provider.dart';
 import '../services/kanji_api_service.dart';
 import '../widgets/kanji_list_body.dart';
@@ -28,10 +26,6 @@ class _KanjiListPageState extends State<KanjiListPage> {
 
   final KanjiApiService _api = const KanjiApiService();
   final Map<int, int> _storyCountByKanjiId = {};
-  final Map<int, KanjiAttemptSummary> _attemptSummaryByKanjiId = {};
-  final Map<int, Future<KanjiAttemptSummary>> _attemptSummaryFutures = {};
-  final Map<int, KanjiMastery?> _masteryByKanjiId = {};
-  final Map<int, Future<KanjiMastery?>> _masteryFutures = {};
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
@@ -43,6 +37,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
   }
 
   Future<void> fetchKanji({String? search, int page = 0}) async {
+    final userId = context.read<AuthProvider>().user?.id;
     if (page == 0) {
       setState(() => isLoading = true);
     } else {
@@ -55,6 +50,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
           search: search,
           page: page,
           size: _pageSize,
+          createdBy: userId,
         ),
         _api.fetchKanjiStories(),
       ]);
@@ -73,10 +69,6 @@ class _KanjiListPageState extends State<KanjiListPage> {
           kanjiList = List<dynamic>.from(list);
           _currentPage = 0;
           _hasMore = list.length >= _pageSize;
-          _attemptSummaryByKanjiId.clear();
-          _attemptSummaryFutures.clear();
-          _masteryByKanjiId.clear();
-          _masteryFutures.clear();
         } else {
           kanjiList = [
             ...kanjiList,
@@ -133,62 +125,6 @@ class _KanjiListPageState extends State<KanjiListPage> {
     );
   }
 
-  Future<KanjiAttemptSummary> _loadAttemptSummary(
-    int kanjiId,
-    int? userId,
-  ) {
-    final cached = _attemptSummaryByKanjiId[kanjiId];
-    if (cached != null) {
-      return Future.value(cached);
-    }
-    final inflight = _attemptSummaryFutures[kanjiId];
-    if (inflight != null) {
-      return inflight;
-    }
-    if (userId == null) {
-      return Future.value(const KanjiAttemptSummary(total: 0, correct: 0, wrong: 0));
-    }
-    final future = _api
-        .fetchKanjiAttemptSummary(kanjiId: kanjiId, userId: userId)
-        .then((summary) {
-      _attemptSummaryByKanjiId[kanjiId] = summary;
-      return summary;
-    }).catchError((error) {
-      _attemptSummaryFutures.remove(kanjiId);
-      throw error;
-    });
-    _attemptSummaryFutures[kanjiId] = future;
-    return future;
-  }
-
-  Future<KanjiMastery?> _loadMastery(
-    int kanjiId,
-    int? userId,
-  ) {
-    final cached = _masteryByKanjiId[kanjiId];
-    if (cached != null) {
-      return Future.value(cached);
-    }
-    final inflight = _masteryFutures[kanjiId];
-    if (inflight != null) {
-      return inflight;
-    }
-    if (userId == null) {
-      return Future.value(null);
-    }
-    final future = _api
-        .fetchKanjiMastery(userId: userId, kanjiId: kanjiId)
-        .then((mastery) {
-      _masteryByKanjiId[kanjiId] = mastery;
-      return mastery;
-    }).catchError((error) {
-      _masteryFutures.remove(kanjiId);
-      throw error;
-    });
-    _masteryFutures[kanjiId] = future;
-    return future;
-  }
-
   @override
   void dispose() {
     _searchDebounce?.cancel();
@@ -243,7 +179,6 @@ class _KanjiListPageState extends State<KanjiListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final userId = context.watch<AuthProvider>().user?.id;
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
@@ -261,25 +196,13 @@ class _KanjiListPageState extends State<KanjiListPage> {
               storyCountByKanjiId: _storyCountByKanjiId,
               scrollController: _scrollController,
               onLoadMore: _handleLoadMore,
-              attemptSummaryFetcher: (kanjiId) =>
-                  _loadAttemptSummary(kanjiId, userId),
-              masteryFetcher: (kanjiId) => _loadMastery(kanjiId, userId),
               onOpenDetail: (kanji) async {
-                final id = kanji["id"];
-                final kanjiId =
-                    id is int ? id : int.tryParse(id?.toString() ?? "");
                 await Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => KanjiDetailPage(kanji: kanji),
                   ),
                 );
-                if (mounted) {
-                  if (kanjiId != null) {
-                    _masteryByKanjiId.remove(kanjiId);
-                    _masteryFutures.remove(kanjiId);
-                  }
-                  setState(() {});
-                }
+                if (mounted) setState(() {});
               },
             ),
           ),

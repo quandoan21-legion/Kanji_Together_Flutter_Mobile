@@ -14,6 +14,7 @@ class KanjiApiService {
     String? search,
     int page = 0,
     int size = 20,
+    int? createdBy,
   }) async {
     final trimmedSearch = search?.trim();
     final queryParams = <String, String>{
@@ -21,6 +22,10 @@ class KanjiApiService {
       "size": size.toString(),
       "status": "ACTIVE",
     };
+    if (createdBy != null) {
+      queryParams["created_by"] = createdBy.toString();
+      queryParams["createdBy"] = createdBy.toString();
+    }
     if (trimmedSearch != null && trimmedSearch.isNotEmpty) {
       queryParams["search"] = trimmedSearch;
     }

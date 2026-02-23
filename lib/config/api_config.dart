@@ -1,3 +1,3 @@
 class ApiConfig {
-  static const String baseUrl = "https://9c12090d9ce3.ngrok-free.app";
+  static const String baseUrl = "https://109b-14-191-33-21.ngrok-free.app";
 }

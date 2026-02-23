@@ -154,6 +154,10 @@ class _KanjiDetailPageState extends State<KanjiDetailPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => isLoadingMastery = false);
+      final errorText = e.toString();
+      if (errorText.contains("HTTP 404")) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Failed to load mastery: $e")),
       );

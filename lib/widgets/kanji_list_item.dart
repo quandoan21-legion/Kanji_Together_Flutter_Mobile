@@ -1,27 +1,21 @@
 import 'package:flutter/material.dart';
-import '../models/kanji_attempt_summary.dart';
-import '../models/kanji_mastery.dart';
 import '../screens/kanji_detail_page.dart';
 
 class KanjiListItem extends StatelessWidget {
   final Map<String, dynamic> kanji;
   final int storyCount;
-  final Future<KanjiAttemptSummary>? attemptSummaryFuture;
-  final Future<KanjiMastery?>? masteryFuture;
   final Future<void> Function()? onOpenDetail;
 
   const KanjiListItem({
     super.key,
     required this.kanji,
     required this.storyCount,
-    this.attemptSummaryFuture,
-    this.masteryFuture,
     this.onOpenDetail,
   });
 
   @override
   Widget build(BuildContext context) {
-    final jlptLevel = kanji["jlpt"] ?? kanji["level"] ?? "";
+    final kanjiChar = _resolveKanjiChar(kanji);
     return Card(
       color: Colors.white,
       margin: const EdgeInsets.all(8),
@@ -45,7 +39,7 @@ class KanjiListItem extends StatelessWidget {
               );
             },
             title: Text(
-              "${kanji["kanji"] ?? ""}",
+              "$kanjiChar",
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -67,163 +61,90 @@ class KanjiListItem extends StatelessWidget {
                   "Kunyomi: ${kanji["kunyomi"] ?? kanji["kun_pronunciation"] ?? ""}",
                   style: const TextStyle(color: Color(0xFF334155)),
                 ),
-                if (attemptSummaryFuture != null) ...[
-                  const SizedBox(height: 8),
-                  FutureBuilder<KanjiAttemptSummary>(
-                    future: attemptSummaryFuture,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState ==
-                          ConnectionState.waiting) {
-                        return _buildAttemptBadges(
-                          const KanjiAttemptSummary(
-                            total: 0,
-                            correct: 0,
-                            wrong: 0,
-                          ),
-                          isPlaceholder: true,
-                        );
-                      }
-                      if (snapshot.hasError) {
-                        return const Text(
-                          "Attempts unavailable",
-                          style: TextStyle(
-                            color: Color(0xFF64748B),
-                            fontSize: 12,
-                          ),
-                        );
-                      }
-                      final summary = snapshot.data ??
-                          const KanjiAttemptSummary(
-                            total: 0,
-                            correct: 0,
-                            wrong: 0,
-                          );
-                      return _buildAttemptBadges(summary);
-                    },
-                  ),
-                ],
               ],
             ),
-          ),
-          Positioned(
-            top: 0,
-            right: 0,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: const BoxDecoration(
-                color: Colors.redAccent,
-                borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(12),
-                  bottomLeft: Radius.circular(12),
-                ),
-              ),
-              child: Text(
-                "JLPT $jlptLevel",
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            child: masteryFuture == null
-                ? const SizedBox.shrink()
-                : FutureBuilder<KanjiMastery?>(
-                    future: masteryFuture,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState ==
-                          ConnectionState.waiting) {
-                        return _buildMasteryBadge("--");
-                      }
-                      if (snapshot.hasError || snapshot.data == null) {
-                        return _buildMasteryBadge("Unlearned");
-                      }
-                      return _buildMasteryBadge(
-                        "L${snapshot.data!.masteryLevel}",
-                      );
-                    },
-                  ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildAttemptBadges(
-    KanjiAttemptSummary summary, {
-    bool isPlaceholder = false,
-  }) {
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        _buildBadge(
-          label: "Attempts",
-          value: isPlaceholder ? "--" : summary.total.toString(),
-          background: const Color(0xFFE2E8F0),
-          foreground: const Color(0xFF0F172A),
-        ),
-        _buildBadge(
-          label: "Correct",
-          value: isPlaceholder ? "--" : summary.correct.toString(),
-          background: const Color(0xFFDCFCE7),
-          foreground: const Color(0xFF166534),
-        ),
-        _buildBadge(
-          label: "Fail",
-          value: isPlaceholder ? "--" : summary.wrong.toString(),
-          background: const Color(0xFFFEE2E2),
-          foreground: const Color(0xFF991B1B),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBadge({
-    required String label,
-    required String value,
-    required Color background,
-    required Color foreground,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        "$label $value",
-        style: TextStyle(
-          color: foreground,
-          fontWeight: FontWeight.w600,
-          fontSize: 11,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMasteryBadge(String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E293B),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(12),
-          bottomRight: Radius.circular(12),
-        ),
-      ),
-      child: Text(
-        "M $value",
-        style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
-          fontSize: 12,
-        ),
-      ),
-    );
+  String _resolveKanjiChar(Map<String, dynamic> data) {
+    final rawKanji = data["kanji"];
+    if (rawKanji != null) {
+      final text = rawKanji.toString().trim();
+      if (text.isNotEmpty && text.toLowerCase() != "null") {
+        return text;
+      }
+    }
+    for (final entry in data.entries) {
+      final key = entry.key;
+      if (key is String && key.toLowerCase() == "kanji") {
+        final text = entry.value?.toString().trim() ?? "";
+        if (text.isNotEmpty && text.toLowerCase() != "null") {
+          return text;
+        }
+      }
+    }
+    for (final key in [
+      "kanjiCharacter",
+      "kanji_character",
+      "kanjiCharacters",
+      "kanji_characters",
+    ]) {
+      final nested = data[key];
+      if (nested is Map<String, dynamic>) {
+        final text = nested["kanji"]?.toString().trim() ?? "";
+        if (text.isNotEmpty && text.toLowerCase() != "null") {
+          return text;
+        }
+      }
+      if (nested is List) {
+        for (final item in nested) {
+          if (item is Map<String, dynamic>) {
+            final text = item["kanji"]?.toString().trim() ?? "";
+            if (text.isNotEmpty && text.toLowerCase() != "null") {
+              return text;
+            }
+          }
+        }
+      }
+    }
+    if (data["kanjiCharacters"] is List) {
+      final list = data["kanjiCharacters"] as List;
+      if (list.isNotEmpty && list.first is Map<String, dynamic>) {
+        final nested = (list.first as Map<String, dynamic>)["kanji"];
+        if (nested != null && nested.toString().trim().isNotEmpty) {
+          return nested.toString().trim();
+        }
+      }
+    }
+    final candidates = [
+      data["kanji_character"],
+      data["kanjiCharacter"],
+      data["character"],
+      data["name"],
+      data["symbol"],
+    ];
+    for (final value in candidates) {
+      if (value == null) continue;
+      if (value is Map<String, dynamic>) {
+        final nested = value["kanji"];
+        if (nested != null) {
+          final text = nested.toString().trim();
+          if (text.isNotEmpty) return text;
+        }
+      }
+      final text = value.toString().trim();
+      if (text.isNotEmpty) return text;
+    }
+    final kanjiValue = data["kanji"];
+    if (kanjiValue != null) {
+      final text = kanjiValue.toString().trim();
+      if (text.isNotEmpty && text.toLowerCase() != "null") {
+        return text;
+      }
+    }
+    return "-";
   }
 }

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'form_page.dart';
 import 'kanji_list_page.dart';
 import 'kanji_story_page.dart';
-import 'lessons_page.dart';
 import 'profile_page.dart';
 import 'exams_page.dart';
+import 'courses_list_page.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 class MainLayout extends StatefulWidget {
@@ -22,7 +22,7 @@ class _MainLayoutState extends State<MainLayout> {
     final pages = [
       const FormPage(),
       const KanjiListPage(),
-      const LessonsPage(),
+      const CoursesListPage(),
       const ExamsPage(),
       const KanjiStoryPage(),
       const ProfilePage(),
@@ -50,8 +50,8 @@ class _MainLayoutState extends State<MainLayout> {
             label: 'List',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.menu_book),
-            label: 'Lessons',
+            icon: Icon(Icons.school),
+            label: 'Courses',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.quiz),

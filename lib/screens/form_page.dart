@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../services/kanji_api_service.dart';
 import '../widgets/kanji_form_fields.dart';
@@ -48,6 +49,7 @@ class _FormPageState extends State<FormPage> {
       "vocabulary": vocabularyController.text.trim(),
       "examples": examplesController.text.trim(),
       "is_active": true,
+      "status": "pending",
     };
 
     return _api.createKanjiCharacter(data);
@@ -72,11 +74,42 @@ class _FormPageState extends State<FormPage> {
       );
     } catch (e) {
       if (!mounted) return;
+      final errorMessage = _friendlySubmitErrorMessage(e);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to submit kanji: $e")),
+        SnackBar(content: Text(errorMessage)),
       );
       return;
     }
+  }
+
+  String _friendlySubmitErrorMessage(Object error) {
+    final raw = error.toString();
+    final marker = "HTTP 400:";
+    final markerIndex = raw.indexOf(marker);
+    if (markerIndex == -1) {
+      return "Failed to submit kanji: $error";
+    }
+
+    final payload = raw.substring(markerIndex + marker.length).trim();
+    try {
+      final decoded = jsonDecode(payload);
+      if (decoded is Map<String, dynamic>) {
+        final errors = decoded["errors"];
+        if (errors is Map<String, dynamic>) {
+          final kanjiError = errors["kanji"];
+          if (kanjiError is String && kanjiError.trim().isNotEmpty) {
+            return kanjiError.trim();
+          }
+        }
+        final message = decoded["message"];
+        if (message is String && message.trim().isNotEmpty) {
+          return message.trim();
+        }
+      }
+    } catch (_) {
+      // Fall through to generic message.
+    }
+    return "Failed to submit kanji.";
   }
 
   void _goToOptionalFields() {

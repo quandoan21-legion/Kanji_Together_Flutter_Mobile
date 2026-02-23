@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/kanji_api_service.dart';
 import '../widgets/kanji_story_actions.dart';
 import '../widgets/kanji_story_form_fields.dart';
+import '../providers/auth_provider.dart';
 
 class KanjiStoryPage extends StatefulWidget {
   const KanjiStoryPage({super.key});
@@ -38,7 +40,8 @@ class _KanjiStoryPageState extends State<KanjiStoryPage> {
   Future<void> _loadKanjiOptions() async {
     setState(() => isLoadingKanji = true);
     try {
-      final list = await _api.fetchKanjiList();
+      final userId = context.read<AuthProvider>().user?.id;
+      final list = await _api.fetchKanjiList(createdBy: userId);
       setState(() {
         kanjiOptions = list
             .whereType<Map<String, dynamic>>()

@@ -11,13 +11,29 @@ class QuestionApiService {
 
   const QuestionApiService({this.baseUrl = defaultBaseUrl});
 
-  Future<List<Question>> fetchQuestions({String? type, int? examId}) async {
+  Future<List<Question>> fetchQuestions({
+    String? type,
+    int? examId,
+    String? keyword,
+    int? page,
+    int? size,
+  }) async {
     final queryParameters = <String, String>{};
     if (type != null && type.trim().isNotEmpty) {
       queryParameters["type"] = type.trim();
     }
+    if (keyword != null && keyword.trim().isNotEmpty) {
+      queryParameters["keyword"] = keyword.trim();
+    }
     if (examId != null) {
       queryParameters["examId"] = examId.toString();
+      queryParameters["exam_id"] = examId.toString();
+    }
+    if (page != null) {
+      queryParameters["page"] = page.toString();
+    }
+    if (size != null) {
+      queryParameters["size"] = size.toString();
     }
 
     final uri = Uri.parse("$baseUrl/api/v1/questions").replace(
@@ -58,6 +74,25 @@ class QuestionApiService {
         .whereType<Map<String, dynamic>>()
         .map(Question.fromJson)
         .toList();
+  }
+
+  Future<Question> fetchQuestionById({required int id}) async {
+    final uri = Uri.parse("$baseUrl/api/v1/questions/$id");
+    final res = await http.get(uri, headers: {
+      "Accept": "application/json",
+      "ngrok-skip-browser-warning": "true",
+    });
+
+    if (res.statusCode != 200) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+
+    final decoded = jsonDecode(res.body);
+    final data = _extractMap(decoded);
+    if (data == null) {
+      throw Exception("Missing question data.");
+    }
+    return Question.fromJson(data);
   }
 
   Future<void> submitQuestionAttempt({
@@ -214,6 +249,17 @@ class QuestionApiService {
       }
     }
     return [];
+  }
+
+  Map<String, dynamic>? _extractMap(dynamic decoded) {
+    if (decoded is Map<String, dynamic>) {
+      final data = decoded["data"];
+      if (data is Map<String, dynamic>) return data;
+      final content = decoded["content"];
+      if (content is Map<String, dynamic>) return content;
+      return decoded;
+    }
+    return null;
   }
 
   int? _extractIdFromResponse(dynamic decoded) {
