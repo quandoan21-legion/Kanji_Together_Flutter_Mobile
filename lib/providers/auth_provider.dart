@@ -284,10 +284,10 @@ class AuthProvider extends ChangeNotifier {
   Future<void> _updateUserData(Map<String, dynamic> data) async {
     final currentUser = _user;
     if (currentUser?.id == null) {
-      throw Exception('Missing user id.');
+      throw Exception('Thiếu ID người dùng.');
     }
     if (_tokens?.accessToken == null) {
-      throw Exception('Missing access token.');
+      throw Exception('Thiếu access token.');
     }
 
     _setLoading(true);
@@ -328,7 +328,7 @@ class AuthProvider extends ChangeNotifier {
   ) async {
     final accessToken = _tokens?.accessToken;
     if (accessToken == null || accessToken.isEmpty) {
-      throw Exception('Missing access token.');
+      throw Exception('Thiếu access token.');
     }
 
     try {

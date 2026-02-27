@@ -37,7 +37,7 @@ class _LessonsPageState extends State<LessonsPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to load lessons: $e")),
+        SnackBar(content: Text("Không thể tải bài học: $e")),
       );
     } finally {
       if (mounted) {
@@ -61,7 +61,7 @@ class _LessonsPageState extends State<LessonsPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text("Lessons"),
+        title: const Text("Bài học"),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -84,7 +84,7 @@ class _LessonsPageState extends State<LessonsPage> {
                   padding: EdgeInsets.only(top: 120),
                   child: Center(
                     child: Text(
-                      "No lessons available.",
+                      "Không có bài học.",
                       style: TextStyle(color: _primaryColor),
                     ),
                   ),
@@ -96,7 +96,7 @@ class _LessonsPageState extends State<LessonsPage> {
                 child: ListTile(
                   title: Text(
                     lesson.description.isEmpty
-                        ? "Lesson ${lesson.id}"
+                        ? "Bài học ${lesson.id}"
                         : lesson.description,
                   ),
                   subtitle: Text("JLPT N${lesson.jlpt}"),

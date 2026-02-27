@@ -64,7 +64,7 @@ class _OtpRequestPageState extends State<OtpRequestPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text('Verify email'),
+        title: const Text('Xác minh email'),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -74,12 +74,12 @@ class _OtpRequestPageState extends State<OtpRequestPage> {
           children: [
             const SizedBox(height: 8),
             const Text(
-              'Request verification code',
+              'Yêu cầu mã xác minh',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             const Text(
-              'We will send a 6-digit OTP to your email.',
+              'Chúng tôi sẽ gửi mã OTP 6 chữ số đến email của bạn.',
             ),
             const SizedBox(height: 20),
             Form(
@@ -90,7 +90,7 @@ class _OtpRequestPageState extends State<OtpRequestPage> {
                 decoration: _inputDecoration('Email'),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Email is required';
+                    return 'Vui lòng nhập email';
                   }
                   return null;
                 },
@@ -106,7 +106,7 @@ class _OtpRequestPageState extends State<OtpRequestPage> {
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: Text(_submitting ? 'Sending...' : 'Send OTP'),
+                child: Text(_submitting ? 'Đang gửi...' : 'Gửi OTP'),
               ),
             ),
           ],

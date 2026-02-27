@@ -39,7 +39,7 @@ class ExamResultsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text("Exam Results"),
+        title: const Text("Kết quả bài kiểm tra"),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -48,7 +48,7 @@ class ExamResultsPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              "Score: $correctCount / $total",
+              "Điểm: $correctCount / $total",
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -74,7 +74,7 @@ class ExamResultsPage extends StatelessWidget {
                       backgroundColor: _primaryColor,
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text("Retake Exam"),
+                    child: const Text("Làm lại bài kiểm tra"),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -87,7 +87,7 @@ class ExamResultsPage extends StatelessWidget {
                       foregroundColor: _primaryColor,
                       side: const BorderSide(color: _primaryColor),
                     ),
-                    child: const Text("Back to Exams"),
+                    child: const Text("Quay lại danh sách bài kiểm tra"),
                   ),
                 ),
               ],
@@ -103,7 +103,7 @@ class ExamResultsPage extends StatelessWidget {
   Widget _buildResultCard(ExamResultItem item) {
     final question = item.question;
     final selectedAnswer = item.isUnanswered
-        ? "No answer"
+        ? "Chưa trả lời"
         : _answerTextFor(question, item.selectedAnswerId);
     final isCorrect = item.isCorrect;
 
@@ -122,13 +122,13 @@ class ExamResultsPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text("Your answer: $selectedAnswer"),
-            Text("Correct answer: ${question.correctAnswer}"),
+            Text("Câu trả lời của bạn: $selectedAnswer"),
+            Text("Đáp án đúng: ${question.correctAnswer}"),
             const SizedBox(height: 8),
             Text(
               item.isUnanswered
-                  ? "No answer"
-                  : (isCorrect ? "Correct" : "Wrong"),
+                  ? "Chưa trả lời"
+                  : (isCorrect ? "Đúng" : "Sai"),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: item.isUnanswered

@@ -121,7 +121,7 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text("Lesson"),
+        title: const Text("Bài học"),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -150,7 +150,7 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              "Failed to load lesson.",
+              "Không thể tải bài học.",
               style: TextStyle(
                 color: _primaryColor,
                 fontWeight: FontWeight.w600,
@@ -158,13 +158,13 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              _lessonError ?? "Unknown error.",
+              _lessonError ?? "Lỗi không xác định.",
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _fetchLessonDetail,
-              child: const Text("Retry"),
+              child: const Text("Thử lại"),
             ),
           ],
         ),
@@ -175,7 +175,7 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
   Widget _buildEmptyState() {
     return const Center(
       child: Text(
-        "Lesson not found.",
+        "Không tìm thấy bài học.",
         style: TextStyle(color: _primaryColor),
       ),
     );
@@ -190,7 +190,7 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
     if (kanjiIds.isEmpty) {
       return const Center(
         child: Text(
-          "No kanji available for this lesson.",
+          "Không có kanji cho bài học này.",
           style: TextStyle(color: _primaryColor),
         ),
       );
@@ -214,7 +214,7 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          "Kanji ${_currentIndex + 1} of ${kanjiIds.length}",
+          "Kanji ${_currentIndex + 1} trên ${kanjiIds.length}",
           style: const TextStyle(
             color: Color(0xFF475569),
             fontWeight: FontWeight.w600,
@@ -226,7 +226,7 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              "Failed to load kanji detail: $kanjiError",
+              "Không thể tải chi tiết kanji: $kanjiError",
               style: const TextStyle(color: Colors.redAccent),
             ),
           ),
@@ -242,16 +242,16 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
           ),
         ),
         const SizedBox(height: 16),
-        if (meaning.isNotEmpty) _buildMetaRow("Meaning", meaning),
-        if (onyomi.isNotEmpty) _buildMetaRow("Onyomi", onyomi),
-        if (kunyomi.isNotEmpty) _buildMetaRow("Kunyomi", kunyomi),
+        if (meaning.isNotEmpty) _buildMetaRow("Nghĩa", meaning),
+        if (onyomi.isNotEmpty) _buildMetaRow("Âm On", onyomi),
+        if (kunyomi.isNotEmpty) _buildMetaRow("Âm Kun", kunyomi),
         if (vocab.isNotEmpty) ...[
           const SizedBox(height: 12),
-          _buildMetaRow("Vocabulary", vocab),
+          _buildMetaRow("Từ vựng", vocab),
         ],
         if (examples.isNotEmpty) ...[
           const SizedBox(height: 12),
-          _buildMetaRow("Examples", examples),
+          _buildMetaRow("Ví dụ", examples),
         ],
         const SizedBox(height: 20),
         Row(
@@ -259,7 +259,7 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
             Expanded(
               child: OutlinedButton(
                 onPressed: _currentIndex == 0 ? null : _goToPrevious,
-                child: const Text("Previous"),
+                child: const Text("Trước"),
               ),
             ),
             const SizedBox(width: 12),
@@ -272,7 +272,7 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
                   backgroundColor: _primaryColor,
                   foregroundColor: Colors.white,
                 ),
-                child: const Text("Next"),
+                child: const Text("Sau"),
               ),
             ),
           ],
@@ -280,7 +280,7 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
         if (currentId != null) ...[
           const SizedBox(height: 12),
           Text(
-            "Kanji ID: $currentId",
+            "ID Kanji: $currentId",
             textAlign: TextAlign.center,
             style: const TextStyle(color: Color(0xFF94A3B8)),
           ),
@@ -288,7 +288,7 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
         if (isLastKanji) ...[
           const SizedBox(height: 24),
           Text(
-            "Lesson Exams",
+            "Bài kiểm tra của bài học",
             style: TextStyle(
               color: _primaryColor,
               fontWeight: FontWeight.w600,
@@ -296,7 +296,7 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
           ),
           const SizedBox(height: 8),
           if (examIds.isEmpty)
-            const Text("No exams linked to this lesson.")
+            const Text("Không có bài kiểm tra liên kết với bài học này.")
           else
             ...examIds.map(_buildExamCard),
         ],
@@ -325,8 +325,8 @@ class _LessonKanjiLearningPageState extends State<LessonKanjiLearningPage> {
       elevation: 2,
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
-        title: Text("Exam $examId"),
-        subtitle: const Text("Tap to start"),
+        title: Text("Bài kiểm tra $examId"),
+        subtitle: const Text("Nhấn để bắt đầu"),
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
           Navigator.of(context).push(

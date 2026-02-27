@@ -66,7 +66,7 @@ class _ProfilePageState extends State<ProfilePage> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated.')),
+        const SnackBar(content: Text('Cập nhật hồ sơ thành công.')),
       );
     } on Exception catch (error) {
       if (!mounted) return;
@@ -92,7 +92,7 @@ class _ProfilePageState extends State<ProfilePage> {
       _initialized = true;
     }
 
-    final displayName = user?.displayName ?? user?.name ?? 'Kanji Learner';
+    final displayName = user?.displayName ?? user?.name ?? 'Người học Kanji';
     final email = user?.email ?? 'unknown@email.com';
     final avatarUrl = user?.avatarUrl ?? '';
     final initials =
@@ -157,7 +157,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text('Change avatar URL'),
+                    child: const Text('Đổi URL ảnh đại diện'),
                   ),
                 ],
               ),
@@ -169,21 +169,21 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Column(
                   children: [
                     _ProfileCard(
-                      title: 'Account details',
+                      title: 'Thông tin tài khoản',
                       child: Form(
                         key: _formKey,
                         child: Column(
                           children: [
                             _ProfileField(
-                              label: 'Name',
+                              label: 'Họ tên',
                               controller: _nameController,
                             ),
                             _ProfileField(
-                              label: 'Username',
+                              label: 'Tên đăng nhập',
                               controller: _usernameController,
                             ),
                             _ProfileField(
-                              label: 'Display name',
+                              label: 'Tên hiển thị',
                               controller: _displayNameController,
                             ),
                             _ProfileField(
@@ -192,7 +192,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               keyboardType: TextInputType.emailAddress,
                             ),
                             _ProfileField(
-                              label: 'Phone',
+                              label: 'Số điện thoại',
                               controller: _phoneController,
                               keyboardType: TextInputType.phone,
                             ),
@@ -214,7 +214,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                   ),
                                 ),
                                 child: Text(
-                                  _saving ? 'Saving...' : 'Save changes',
+                                  _saving ? 'Đang lưu...' : 'Lưu thay đổi',
                                 ),
                               ),
                             ),
@@ -224,19 +224,19 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     const SizedBox(height: 16),
                     _ProfileCard(
-                      title: 'Status',
+                      title: 'Trạng thái',
                       child: Column(
                         children: [
                           _ProfileRow(
-                            label: 'Verified',
-                            value: user?.isVerified == true ? 'Yes' : 'No',
+                            label: 'Đã xác minh',
+                            value: user?.isVerified == true ? 'Có' : 'Không',
                           ),
                           _ProfileRow(
-                            label: 'Active',
-                            value: user?.isActive == true ? 'Yes' : 'No',
+                            label: 'Hoạt động',
+                            value: user?.isActive == true ? 'Có' : 'Không',
                           ),
                           _ProfileRow(
-                            label: 'Provider',
+                            label: 'Nhà cung cấp',
                             value: user?.authProvider,
                           ),
                         ],
@@ -244,12 +244,12 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     const SizedBox(height: 16),
                     _ProfileCard(
-                      title: 'Security',
+                      title: 'Bảo mật',
                       child: Column(
                         children: [
                           if (user?.isVerified != true) ...[
                             _ProfileActionButton(
-                              label: 'Verify email (OTP)',
+                              label: 'Xác minh email (OTP)',
                               onPressed: authProvider.isLoading
                                   ? null
                                   : () => _handleOtpRequest(
@@ -261,7 +261,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             const SizedBox(height: 10),
                           ],
                           _ProfileActionButton(
-                            label: 'Change password',
+                            label: 'Đổi mật khẩu',
                             onPressed: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute<void>(
@@ -281,7 +281,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ? null
                             : () => authProvider.logout(),
                         icon: const Icon(Icons.logout),
-                        label: const Text('Logout'),
+                        label: const Text('Đăng xuất'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _primaryColor,
                           foregroundColor: Colors.white,
@@ -312,24 +312,24 @@ Future<void> _showAvatarDialog(BuildContext context, String currentUrl) async {
     context: context,
     builder: (dialogContext) {
       return AlertDialog(
-        title: const Text('Update avatar URL'),
+        title: const Text('Cập nhật URL ảnh đại diện'),
         content: TextField(
           controller: controller,
           decoration: const InputDecoration(
-            labelText: 'Avatar URL',
+            labelText: 'URL ảnh đại diện',
             hintText: 'https://example.com/avatar.png',
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Hủy'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(
               controller.text.trim(),
             ),
-            child: const Text('Save'),
+            child: const Text('Lưu'),
           ),
         ],
       );
@@ -341,7 +341,7 @@ Future<void> _showAvatarDialog(BuildContext context, String currentUrl) async {
   if (result == null) return;
   if (result.isEmpty) {
     messenger.showSnackBar(
-      const SnackBar(content: Text('Avatar URL is required.')),
+      const SnackBar(content: Text('Vui lòng nhập URL ảnh đại diện.')),
     );
     return;
   }
@@ -349,7 +349,7 @@ Future<void> _showAvatarDialog(BuildContext context, String currentUrl) async {
   try {
     await context.read<AuthProvider>().updateAvatarUrl(result);
     messenger.showSnackBar(
-      const SnackBar(content: Text('Avatar updated.')),
+      const SnackBar(content: Text('Cập nhật ảnh đại diện thành công.')),
     );
   } on Exception catch (error) {
     messenger.showSnackBar(
@@ -367,7 +367,7 @@ Future<void> _handleOtpRequest(
   final safeEmail = email?.trim() ?? '';
   if (safeEmail.isEmpty) {
     messenger.showSnackBar(
-      const SnackBar(content: Text('Email is required to verify.')),
+      const SnackBar(content: Text('Cần email để xác minh.')),
     );
     return;
   }
@@ -485,7 +485,7 @@ class _ProfileField extends StatelessWidget {
         ).copyWith(labelText: label),
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return '$label is required';
+            return 'Vui lòng nhập $label';
           }
           return null;
         },

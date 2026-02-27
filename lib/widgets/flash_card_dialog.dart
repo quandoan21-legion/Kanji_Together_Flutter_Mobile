@@ -41,7 +41,7 @@ class FlashCardDialog extends StatelessWidget {
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: const Text(
-                "Close",
+                "Đóng",
                 style: TextStyle(color: Color(0xFF0B1020)),
               ),
             ),

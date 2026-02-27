@@ -43,7 +43,7 @@ class ExamApiService {
     if (decoded is Map<String, dynamic>) {
       return decoded;
     }
-    throw Exception("Invalid exam detail response.");
+    throw Exception("Phản hồi chi tiết bài kiểm tra không hợp lệ.");
   }
 
   List<dynamic> _extractList(dynamic decoded) {

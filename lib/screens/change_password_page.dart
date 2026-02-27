@@ -47,7 +47,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password updated.')),
+        const SnackBar(content: Text('Mật khẩu đã được cập nhật.')),
       );
       Navigator.of(context).pop();
     } on Exception catch (error) {
@@ -75,7 +75,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text('Change password'),
+        title: const Text('Đổi mật khẩu'),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -85,7 +85,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           children: [
             const SizedBox(height: 8),
             const Text(
-              'Update your password',
+              'Cập nhật mật khẩu',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -99,7 +99,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                     decoration: _inputDecoration('Email'),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Email is required';
+                        return 'Vui lòng nhập email';
                       }
                       return null;
                     },
@@ -108,10 +108,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   TextFormField(
                     controller: _currentPasswordController,
                     obscureText: true,
-                    decoration: _inputDecoration('Current password'),
+                    decoration: _inputDecoration('Mật khẩu hiện tại'),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Current password is required';
+                        return 'Vui lòng nhập mật khẩu hiện tại';
                       }
                       return null;
                     },
@@ -120,10 +120,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   TextFormField(
                     controller: _newPasswordController,
                     obscureText: true,
-                    decoration: _inputDecoration('New password'),
+                    decoration: _inputDecoration('Mật khẩu mới'),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'New password is required';
+                        return 'Vui lòng nhập mật khẩu mới';
                       }
                       return null;
                     },
@@ -140,8 +140,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      child:
-                          Text(_submitting ? 'Updating...' : 'Change password'),
+                      child: Text(
+                        _submitting ? 'Đang cập nhật...' : 'Đổi mật khẩu',
+                      ),
                     ),
                   ),
                 ],

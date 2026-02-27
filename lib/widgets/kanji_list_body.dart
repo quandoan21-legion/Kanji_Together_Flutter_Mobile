@@ -5,6 +5,7 @@ class KanjiListBody extends StatelessWidget {
   final bool isLoading;
   final List<dynamic> kanjiList;
   final Map<int, int> storyCountByKanjiId;
+  final Map<int, int?> masteryLevelByKanjiId;
   final Future<void> Function(Map<String, dynamic> kanji)? onOpenDetail;
   final ScrollController? scrollController;
   final VoidCallback? onLoadMore;
@@ -14,6 +15,7 @@ class KanjiListBody extends StatelessWidget {
     required this.isLoading,
     required this.kanjiList,
     required this.storyCountByKanjiId,
+    required this.masteryLevelByKanjiId,
     this.onOpenDetail,
     this.scrollController,
     this.onLoadMore,
@@ -28,7 +30,7 @@ class KanjiListBody extends StatelessWidget {
     if (kanjiList.isEmpty) {
       return const Center(
         child: Text(
-          "No kanji found.",
+          "Không tìm thấy kanji.",
           style: TextStyle(color: Color(0xFF0B1020)),
         ),
       );
@@ -48,9 +50,15 @@ class KanjiListBody extends StatelessWidget {
         final kanjiId = id is int ? id : int.tryParse(id?.toString() ?? "");
         final storyCount =
             kanjiId == null ? 0 : (storyCountByKanjiId[kanjiId] ?? 0);
+        final showMastery =
+            kanjiId != null && masteryLevelByKanjiId.containsKey(kanjiId);
+        final masteryLevel =
+            kanjiId == null ? null : masteryLevelByKanjiId[kanjiId];
         return KanjiListItem(
           kanji: kanji,
           storyCount: storyCount,
+          showMastery: showMastery,
+          masteryLevel: masteryLevel,
           onOpenDetail:
               onOpenDetail == null ? null : () => onOpenDetail!(kanji),
         );

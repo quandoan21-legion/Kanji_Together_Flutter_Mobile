@@ -37,7 +37,7 @@ class _ExamsPageState extends State<ExamsPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to load exams: $e")),
+        SnackBar(content: Text("Không thể tải bài kiểm tra: $e")),
       );
     } finally {
       if (mounted) {
@@ -59,7 +59,7 @@ class _ExamsPageState extends State<ExamsPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text("Exams"),
+        title: const Text("Bài kiểm tra"),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -74,7 +74,7 @@ class _ExamsPageState extends State<ExamsPage> {
               else if (_exams.isEmpty)
                 const Center(
                   child: Text(
-                    "No exams available.",
+                    "Không có bài kiểm tra.",
                     style: TextStyle(color: _primaryColor),
                   ),
                 )
@@ -91,10 +91,10 @@ class _ExamsPageState extends State<ExamsPage> {
     return Card(
       elevation: 2,
       child: ListTile(
-        title: Text(exam.name.isEmpty ? "Exam ${exam.id}" : exam.name),
+        title: Text(exam.name.isEmpty ? "Bài kiểm tra ${exam.id}" : exam.name),
         subtitle: exam.totalQuestion == null
             ? null
-            : Text("Questions: ${exam.totalQuestion}"),
+            : Text("Số câu hỏi: ${exam.totalQuestion}"),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => _openExam(exam),
       ),

@@ -78,7 +78,7 @@ class AuthApiService {
     if (accessToken is String && accessToken.isNotEmpty) {
       return accessToken;
     }
-    throw AuthApiException('Missing access token in refresh response.');
+    throw AuthApiException('Thiếu access token trong phản hồi làm mới.');
   }
 
   Future<void> logout({String? accessToken}) async {
@@ -160,17 +160,17 @@ class AuthApiService {
 
     final decoded = _decodeBody(response.body);
     if (decoded == null) {
-      throw AuthApiException('Invalid server response.');
+      throw AuthApiException('Phản hồi máy chủ không hợp lệ.');
     }
 
     final status = decoded['status'];
     final message = decoded['message'];
     if (response.statusCode == 401 || status == 401) {
-      throw AuthApiUnauthorized(message?.toString() ?? 'Unauthorized.');
+      throw AuthApiUnauthorized(message?.toString() ?? 'Không được phép.');
     }
 
     if (response.statusCode >= 400 || status is int && status >= 400) {
-      throw AuthApiException(message?.toString() ?? 'Request failed.');
+      throw AuthApiException(message?.toString() ?? 'Yêu cầu thất bại.');
     }
 
     if (!expectData) {
@@ -178,7 +178,7 @@ class AuthApiService {
     }
 
     if (decoded['data'] == null) {
-      throw AuthApiException('Missing data in response.');
+      throw AuthApiException('Thiếu dữ liệu trong phản hồi.');
     }
 
     return decoded;
@@ -199,7 +199,7 @@ class AuthApiService {
     if (data is Map<String, dynamic>) {
       return data;
     }
-    throw AuthApiException('Invalid data payload.');
+    throw AuthApiException('Dữ liệu phản hồi không hợp lệ.');
   }
 
   AuthUser _extractUser(Map<String, dynamic> data) {
@@ -207,7 +207,7 @@ class AuthApiService {
     if (user is Map<String, dynamic>) {
       return AuthUser.fromJson(user);
     }
-    throw AuthApiException('Missing user in response.');
+    throw AuthApiException('Thiếu thông tin người dùng trong phản hồi.');
   }
 
   AuthTokens _extractTokens(Map<String, dynamic> data) {
@@ -216,7 +216,7 @@ class AuthApiService {
     if (accessToken is String && refreshToken is String) {
       return AuthTokens(accessToken: accessToken, refreshToken: refreshToken);
     }
-    throw AuthApiException('Missing tokens in response.');
+    throw AuthApiException('Thiếu token trong phản hồi.');
   }
 }
 

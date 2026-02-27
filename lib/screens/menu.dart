@@ -90,9 +90,9 @@ class _HomePageState extends State<HomePage> {
                 type: TextInputType.text,
               ),
               CustomTextField(
-                title: "Level",
+                title: "Cấp độ",
                 titleFontSize: 20,
-                placeholder: "Level 70",
+                placeholder: "Cấp độ 70",
                 backgroundColor: const Color(0xffffffff),
                 controller: levelController,
                 borderRadius: 12,
@@ -100,7 +100,7 @@ class _HomePageState extends State<HomePage> {
               ),
               ElevatedButton(
                 onPressed: submitForm,
-                child: const Text("SUBMIT"),
+                child: const Text("GỬI"),
               ),
             ],
           ),

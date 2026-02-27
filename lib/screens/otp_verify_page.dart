@@ -46,7 +46,7 @@ class _OtpVerifyPageState extends State<OtpVerifyPage> {
       await authProvider.updateUserInfo(isVerified: true);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Email verified.')),
+        const SnackBar(content: Text('Email đã được xác minh.')),
       );
       Navigator.of(context).popUntil((route) => route.isFirst);
     } on Exception catch (error) {
@@ -68,7 +68,7 @@ class _OtpVerifyPageState extends State<OtpVerifyPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text('Enter OTP'),
+        title: const Text('Nhập OTP'),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -78,24 +78,24 @@ class _OtpVerifyPageState extends State<OtpVerifyPage> {
           children: [
             const SizedBox(height: 8),
             const Text(
-              'Verify your email',
+              'Xác minh email của bạn',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text('OTP sent to ${widget.email}'),
+            Text('OTP đã được gửi tới ${widget.email}'),
             const SizedBox(height: 20),
             Form(
               key: _formKey,
               child: TextFormField(
                 controller: _otpController,
                 keyboardType: TextInputType.number,
-                decoration: _inputDecoration('OTP code'),
+                decoration: _inputDecoration('Mã OTP'),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'OTP is required';
+                    return 'Vui lòng nhập OTP';
                   }
                   if (value.trim().length < 4) {
-                    return 'OTP is too short';
+                    return 'OTP quá ngắn';
                   }
                   return null;
                 },
@@ -111,7 +111,7 @@ class _OtpVerifyPageState extends State<OtpVerifyPage> {
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: Text(_submitting ? 'Verifying...' : 'Verify'),
+                child: Text(_submitting ? 'Đang xác minh...' : 'Xác minh'),
               ),
             ),
           ],

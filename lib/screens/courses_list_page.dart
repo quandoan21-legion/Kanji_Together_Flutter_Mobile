@@ -37,7 +37,7 @@ class _CoursesListPageState extends State<CoursesListPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to load courses: $e")),
+        SnackBar(content: Text("Không thể tải khóa học: $e")),
       );
     } finally {
       if (mounted) {
@@ -61,7 +61,7 @@ class _CoursesListPageState extends State<CoursesListPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text("Courses"),
+        title: const Text("Khóa học"),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -84,7 +84,7 @@ class _CoursesListPageState extends State<CoursesListPage> {
                   padding: EdgeInsets.only(top: 120),
                   child: Center(
                     child: Text(
-                      "No courses available.",
+                      "Không có khóa học.",
                       style: TextStyle(color: _primaryColor),
                     ),
                   ),
@@ -128,7 +128,7 @@ class _CoursesListPageState extends State<CoursesListPage> {
                           children: [
                             Text(
                               course.name.isEmpty
-                                  ? "Course ${course.id}"
+                                  ? "Khóa học ${course.id}"
                                   : course.name,
                               style: const TextStyle(
                                 fontSize: 16,
@@ -147,7 +147,7 @@ class _CoursesListPageState extends State<CoursesListPage> {
                               Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Text(
-                                  "Time: ${course.timeToFinish}",
+                                  "Thời gian: ${course.timeToFinish}",
                                   style: const TextStyle(
                                     color: Color(0xFF64748B),
                                   ),

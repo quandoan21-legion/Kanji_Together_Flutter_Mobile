@@ -83,7 +83,7 @@ class _QuestionAnswerPageState extends State<QuestionAnswerPage> {
       if (!mounted) return;
       setState(() => _isLoadingQuestion = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to load question detail: $e")),
+        SnackBar(content: Text("Không thể tải chi tiết câu hỏi: $e")),
       );
       debugPrint("Question detail load failed: $e");
     }
@@ -93,7 +93,7 @@ class _QuestionAnswerPageState extends State<QuestionAnswerPage> {
     if (_isSubmitting) return;
     if (_selectedLetter == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please select an answer.")),
+        const SnackBar(content: Text("Vui lòng chọn đáp án.")),
       );
       return;
     }
@@ -101,7 +101,7 @@ class _QuestionAnswerPageState extends State<QuestionAnswerPage> {
     final userId = context.read<AuthProvider>().user?.id;
     if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Missing user id.")),
+        const SnackBar(content: Text("Thiếu ID người dùng.")),
       );
       return;
     }
@@ -147,7 +147,7 @@ class _QuestionAnswerPageState extends State<QuestionAnswerPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text("Question"),
+        title: const Text("Câu hỏi"),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -217,7 +217,7 @@ class _QuestionAnswerPageState extends State<QuestionAnswerPage> {
             if (_isCorrect != null) ...[
               const SizedBox(height: 8),
               Text(
-                _isCorrect! ? "Correct answer." : "Incorrect answer.",
+                _isCorrect! ? "Trả lời đúng." : "Trả lời sai.",
                 style: TextStyle(
                   color: _isCorrect! ? Colors.green : Colors.red,
                   fontWeight: FontWeight.w600,
@@ -225,7 +225,7 @@ class _QuestionAnswerPageState extends State<QuestionAnswerPage> {
               ),
               if (!_isCorrect!)
                 Text(
-                  "Correct: ${question.correctAnswer}",
+                  "Đáp án đúng: ${question.correctAnswer}",
                   style: const TextStyle(color: Color(0xFF334155)),
                 ),
             ],
@@ -245,8 +245,8 @@ class _QuestionAnswerPageState extends State<QuestionAnswerPage> {
                 ),
                 child: Text(
                   _isSubmitting
-                      ? "Submitting..."
-                      : (_isSubmitted ? "Back to Kanji" : "Submit Answer"),
+                      ? "Đang gửi..."
+                      : (_isSubmitted ? "Quay lại Kanji" : "Gửi đáp án"),
                 ),
               ),
             ),

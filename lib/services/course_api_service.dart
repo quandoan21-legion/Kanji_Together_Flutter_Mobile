@@ -42,7 +42,7 @@ class CourseApiService {
     final decoded = jsonDecode(res.body);
     final data = _extractCourseDetail(decoded);
     if (data == null) {
-      throw Exception("Invalid course detail response.");
+      throw Exception("Phản hồi chi tiết khóa học không hợp lệ.");
     }
     return Course.fromJson(data);
   }

@@ -100,7 +100,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text("Course Detail"),
+        title: const Text("Chi tiết khóa học"),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -124,7 +124,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              "Failed to load course.",
+              "Không thể tải khóa học.",
               style: TextStyle(
                 color: _primaryColor,
                 fontWeight: FontWeight.w600,
@@ -132,13 +132,13 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              _errorMessage ?? "Unknown error.",
+              _errorMessage ?? "Lỗi không xác định.",
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _fetchCourseDetail,
-              child: const Text("Retry"),
+              child: const Text("Thử lại"),
             ),
           ],
         ),
@@ -149,7 +149,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   Widget _buildEmptyState() {
     return const Center(
       child: Text(
-        "Course not found.",
+        "Không tìm thấy khóa học.",
         style: TextStyle(color: _primaryColor),
       ),
     );
@@ -175,7 +175,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           _buildCoverFallback(),
         const SizedBox(height: 16),
         Text(
-          course.name.isEmpty ? "Course ${course.id}" : course.name,
+          course.name.isEmpty ? "Khóa học ${course.id}" : course.name,
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
         ),
         if (course.category.isNotEmpty) ...[
@@ -188,7 +188,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         if (course.timeToFinish.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(
-            "Time to finish: ${course.timeToFinish}",
+            "Thời gian hoàn thành: ${course.timeToFinish}",
             style: const TextStyle(color: Color(0xFF64748B)),
           ),
         ],
@@ -198,7 +198,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         ],
         const SizedBox(height: 20),
         Text(
-          "Lessons",
+          "Bài học",
           style: TextStyle(
             color: _primaryColor,
             fontWeight: FontWeight.w600,
@@ -206,7 +206,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         ),
         const SizedBox(height: 8),
         if (course.lessonIds.isEmpty)
-          const Text("No lessons in this course.")
+          const Text("Không có bài học trong khóa học này.")
         else if (_isLoadingLessons && _lessonDetails.isEmpty)
           const LinearProgressIndicator()
         else
@@ -220,7 +220,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     final error = _lessonErrors[lessonId];
     final title = detail?.description.isNotEmpty == true
         ? detail!.description
-        : "Lesson $lessonId";
+        : "Bài học $lessonId";
     final subtitle = detail != null ? "JLPT N${detail.jlpt}" : null;
     return Card(
       elevation: 2,

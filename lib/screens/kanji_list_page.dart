@@ -26,6 +26,8 @@ class _KanjiListPageState extends State<KanjiListPage> {
 
   final KanjiApiService _api = const KanjiApiService();
   final Map<int, int> _storyCountByKanjiId = {};
+  final Map<int, int?> _masteryLevelByKanjiId = {};
+  final Set<int> _masteryLoadingIds = {};
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
@@ -69,6 +71,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
           kanjiList = List<dynamic>.from(list);
           _currentPage = 0;
           _hasMore = list.length >= _pageSize;
+          _masteryLevelByKanjiId.clear();
         } else {
           kanjiList = [
             ...kanjiList,
@@ -83,6 +86,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
         isLoading = false;
         _isLoadingMore = false;
       });
+      await _loadMasteryForKanjis(list);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -90,7 +94,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
           _isLoadingMore = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Failed to load kanji: $e")),
+          SnackBar(content: Text("Không thể tải kanji: $e")),
         );
       }
     }
@@ -125,6 +129,48 @@ class _KanjiListPageState extends State<KanjiListPage> {
     );
   }
 
+  Future<void> _loadMasteryForKanjis(List<dynamic> list) async {
+    final userId = context.read<AuthProvider>().user?.id;
+    if (userId == null) return;
+    final ids = <int>[];
+    for (final item in list.whereType<Map<String, dynamic>>()) {
+      final id = item["id"];
+      final kanjiId = id is int ? id : int.tryParse(id?.toString() ?? "");
+      if (kanjiId == null) continue;
+      if (_masteryLevelByKanjiId.containsKey(kanjiId) ||
+          _masteryLoadingIds.contains(kanjiId)) {
+        continue;
+      }
+      ids.add(kanjiId);
+      _masteryLoadingIds.add(kanjiId);
+    }
+    if (ids.isEmpty) return;
+
+    final updates = <int, int?>{};
+    await Future.wait(
+      ids.map((kanjiId) async {
+        try {
+          final mastery = await _api.fetchKanjiMastery(
+            userId: userId,
+            kanjiId: kanjiId,
+          );
+          updates[kanjiId] = mastery?.masteryLevel;
+        } catch (e) {
+          if (e.toString().contains("HTTP 404")) {
+            updates[kanjiId] = null;
+          }
+        } finally {
+          _masteryLoadingIds.remove(kanjiId);
+        }
+      }),
+    );
+
+    if (!mounted || updates.isEmpty) return;
+    setState(() {
+      _masteryLevelByKanjiId.addAll(updates);
+    });
+  }
+
   @override
   void dispose() {
     _searchDebounce?.cancel();
@@ -142,7 +188,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
         onChanged: _onSearchChanged,
         onSubmitted: _onSearchSubmitted,
         decoration: InputDecoration(
-          hintText: "Search kanji, meaning, translation...",
+          hintText: "Tìm kanji, nghĩa, bản dịch...",
           prefixIcon: const Icon(Icons.search),
           suffixIcon: _searchController.text.isEmpty
               ? null
@@ -182,7 +228,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text("Kanji List"),
+        title: const Text("Danh sách Kanji"),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -194,6 +240,7 @@ class _KanjiListPageState extends State<KanjiListPage> {
               isLoading: isLoading,
               kanjiList: kanjiList,
               storyCountByKanjiId: _storyCountByKanjiId,
+              masteryLevelByKanjiId: _masteryLevelByKanjiId,
               scrollController: _scrollController,
               onLoadMore: _handleLoadMore,
               onOpenDetail: (kanji) async {

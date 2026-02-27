@@ -53,7 +53,7 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text("Lesson Detail"),
+        title: const Text("Chi tiết bài học"),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -77,7 +77,7 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              "Failed to load lesson.",
+              "Không thể tải bài học.",
               style: TextStyle(
                 color: _primaryColor,
                 fontWeight: FontWeight.w600,
@@ -85,13 +85,13 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              _errorMessage ?? "Unknown error.",
+              _errorMessage ?? "Lỗi không xác định.",
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _fetchLessonDetail,
-              child: const Text("Retry"),
+              child: const Text("Thử lại"),
             ),
           ],
         ),
@@ -102,7 +102,7 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
   Widget _buildEmptyState() {
     return const Center(
       child: Text(
-        "Lesson not found.",
+        "Không tìm thấy bài học.",
         style: TextStyle(color: _primaryColor),
       ),
     );
@@ -114,7 +114,7 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
       children: [
         Text(
           detail.description.isEmpty
-              ? "Lesson ${detail.id}"
+              ? "Bài học ${detail.id}"
               : detail.description,
           style: const TextStyle(
             fontSize: 18,
@@ -123,11 +123,12 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
         ),
         const SizedBox(height: 8),
         _buildMetaRow("JLPT", "N${detail.jlpt}"),
-        if (detail.status.isNotEmpty) _buildMetaRow("Status", detail.status),
+        if (detail.status.isNotEmpty)
+          _buildMetaRow("Trạng thái", detail.status),
         if (detail.kanji.isNotEmpty) _buildMetaRow("Kanji", detail.kanji),
         const SizedBox(height: 16),
         Text(
-          "Kanji in this lesson",
+          "Kanji trong bài học này",
           style: TextStyle(
             color: _primaryColor,
             fontWeight: FontWeight.w600,
@@ -135,14 +136,14 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
         ),
         const SizedBox(height: 8),
         if (detail.kanjiList.isEmpty)
-          const Text("No kanji listed.")
+          const Text("Không có kanji được liệt kê.")
         else
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: detail.kanjiList
                 .map((kanji) => Chip(
-                      label: Text(
+                          label: Text(
                         kanji.kanji.isEmpty
                             ? "ID ${kanji.id}"
                             : kanji.kanji,
@@ -153,7 +154,7 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
         if (detail.kanjiIds.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(
-            "Kanji IDs",
+            "ID Kanji",
             style: TextStyle(
               color: _primaryColor,
               fontWeight: FontWeight.w600,
@@ -165,7 +166,7 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
         if (detail.examIds.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(
-            "Exams",
+            "Bài kiểm tra",
             style: TextStyle(
               color: _primaryColor,
               fontWeight: FontWeight.w600,
@@ -182,8 +183,8 @@ class _LessonDetailPageState extends State<LessonDetailPage> {
     return Card(
       elevation: 2,
       child: ListTile(
-        title: Text("Exam $examId"),
-        subtitle: const Text("Tap to start"),
+        title: Text("Bài kiểm tra $examId"),
+        subtitle: const Text("Nhấn để bắt đầu"),
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
           Navigator.of(context).push(

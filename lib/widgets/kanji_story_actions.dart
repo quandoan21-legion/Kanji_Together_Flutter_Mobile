@@ -26,7 +26,9 @@ class KanjiStoryActions extends StatelessWidget {
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
           ),
-          child: Text(isGeneratingStory ? "GENERATING..." : "GENERATE AI STORY"),
+          child: Text(
+            isGeneratingStory ? "ĐANG TẠO..." : "TẠO TRUYỆN AI",
+          ),
         ),
         ElevatedButton(
           onPressed: onSubmit,
@@ -35,7 +37,7 @@ class KanjiStoryActions extends StatelessWidget {
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
           ),
-          child: const Text("SUBMIT STORY"),
+          child: const Text("GỬI TRUYỆN"),
         ),
       ],
     );

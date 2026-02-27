@@ -6,6 +6,7 @@ class Question {
   final String wrongAnswer1;
   final String wrongAnswer2;
   final String wrongAnswer3;
+  final int? examId;
 
   const Question({
     required this.id,
@@ -15,6 +16,7 @@ class Question {
     required this.wrongAnswer1,
     required this.wrongAnswer2,
     required this.wrongAnswer3,
+    this.examId,
   });
 
   factory Question.fromJson(Map<String, dynamic> json) {
@@ -44,6 +46,7 @@ class Question {
                   json["wrongAnswer3"] ??
                   "")
               .toString(),
+      examId: _parseId(json["exam_id"] ?? json["examId"]),
     );
   }
 

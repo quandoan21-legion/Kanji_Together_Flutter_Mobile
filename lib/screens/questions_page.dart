@@ -64,7 +64,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
     final examId = _resolveExamId();
     if (examId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Missing exam id.")),
+        const SnackBar(content: Text("Thiếu ID bài kiểm tra.")),
       );
       return;
     }
@@ -95,7 +95,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to load questions: $e")),
+        SnackBar(content: Text("Không thể tải câu hỏi: $e")),
       );
     } finally {
       if (mounted) {
@@ -113,15 +113,18 @@ class _QuestionsPageState extends State<QuestionsPage> {
     }
     final apiQuestions = await _api.fetchQuestions(examId: examId);
     if (apiQuestions.isNotEmpty) {
+      debugPrint("Loaded ${apiQuestions.length} questions from API: ${apiQuestions.map((q) => q.id).toList()}");
       return apiQuestions;
     }
     final detail = await _examApi.fetchExamDetail(examId: examId);
     final fullQuestions = detail["fullQuestions"] ?? detail["full_questions"];
     if (fullQuestions is List) {
-      return fullQuestions
+      final questions = fullQuestions
           .whereType<Map<String, dynamic>>()
           .map(Question.fromJson)
           .toList();
+      debugPrint("Loaded ${questions.length} questions from exam detail: ${questions.map((q) => q.id).toList()}");
+      return questions;
     }
     return apiQuestions;
   }
@@ -136,7 +139,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
     final userId = context.read<AuthProvider>().user?.id;
     if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Missing user id.")),
+        const SnackBar(content: Text("Thiếu ID người dùng.")),
       );
       return false;
     }
@@ -144,7 +147,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
     final selectedAnswerId = _selectedAnswerIdFor(question, selectedAnswer);
     if (selectedAnswerId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Invalid answer selection.")),
+        const SnackBar(content: Text("Lựa chọn đáp án không hợp lệ.")),
       );
       return false;
     }
@@ -179,7 +182,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
     } catch (e) {
       if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to submit answer: $e")),
+        SnackBar(content: Text("Không thể gửi đáp án: $e")),
       );
       return false;
     } finally {
@@ -193,7 +196,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
     final examId = _resolveExamId();
     if (examId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Missing exam id.")),
+        const SnackBar(content: Text("Thiếu ID bài kiểm tra.")),
       );
       return;
     }
@@ -201,7 +204,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
     final submitted = await _submitBatchAttempts();
     if (!submitted && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Failed to submit exam attempts.")),
+        const SnackBar(content: Text("Không thể gửi bài làm.")),
       );
     }
     Navigator.of(context).pushReplacement(
@@ -230,7 +233,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text("Cancel"),
+            child: const Text("Hủy"),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -246,10 +249,10 @@ class _QuestionsPageState extends State<QuestionsPage> {
 
   Future<bool> _confirmExitAndSubmit() async {
     await _showConfirmDialog(
-      title: "Submit Exam?",
+      title: "Nộp bài?",
       message:
-          "If you go back now, your current session will be submitted. Continue?",
-      confirmLabel: "Submit",
+          "Nếu bạn quay lại bây giờ, bài làm hiện tại sẽ được nộp. Tiếp tục?",
+      confirmLabel: "Nộp",
       onConfirm: _submitCurrentAndFinish,
     );
     return false;
@@ -257,9 +260,9 @@ class _QuestionsPageState extends State<QuestionsPage> {
 
   Future<void> _confirmSubmitExam() async {
     await _showConfirmDialog(
-      title: "Submit Exam?",
-      message: "Are you sure you want to submit the exam?",
-      confirmLabel: "Submit",
+      title: "Nộp bài?",
+      message: "Bạn có chắc muốn nộp bài?",
+      confirmLabel: "Nộp",
       onConfirm: _submitCurrentAndFinish,
     );
   }
@@ -293,7 +296,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
     final selected = _selectedAnswerByQuestionId[question.id];
     if (selected == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please select an answer.")),
+        const SnackBar(content: Text("Vui lòng chọn đáp án.")),
       );
       return;
     }
@@ -417,7 +420,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Time's up. Exam submitted.")),
+          const SnackBar(content: Text("Hết giờ. Đã nộp bài.")),
         );
       }
     }
@@ -451,7 +454,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
       child: Scaffold(
         backgroundColor: _backgroundColor,
         appBar: AppBar(
-          title: const Text("Questions"),
+          title: const Text("Câu hỏi"),
           backgroundColor: _primaryColor,
           foregroundColor: Colors.white,
           leading: IconButton(
@@ -470,7 +473,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
                 else if (currentQuestion == null)
                   const Center(
                     child: Text(
-                      "No questions available.",
+                      "Không có câu hỏi.",
                       style: TextStyle(color: _primaryColor),
                     ),
                   )
@@ -498,7 +501,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              "Question $index of $total",
+              "Câu $index trên $total",
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 color: _primaryColor,
@@ -506,7 +509,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
             ),
             const SizedBox(height: 6),
             Text(
-              "Time left: ${_formatRemaining(_totalRemainingSeconds)}",
+              "Thời gian còn lại: ${_formatRemaining(_totalRemainingSeconds)}",
               style: const TextStyle(color: Color(0xFF334155)),
             ),
             const SizedBox(height: 8),
@@ -555,7 +558,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
                   child: OutlinedButton(
                     onPressed:
                         _currentIndex == 0 ? null : _goToPreviousQuestion,
-                    child: const Text("Back"),
+                    child: const Text("Quay lại"),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -568,7 +571,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
                       backgroundColor: _primaryColor,
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text("Next"),
+                    child: const Text("Tiếp"),
                   ),
                 ),
               ],
@@ -583,7 +586,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
-              child: const Text("Submit Exam"),
+              child: const Text("Nộp bài"),
             ),
             if (_isSubmitting) ...[
               const SizedBox(height: 8),
@@ -636,6 +639,6 @@ class _ExamAttempt {
         "correct": correct,
         "selectedAnswer": selectedAnswer,
         "timeSpentMs": timeSpentMs,
-        "answeredAt": answeredAt.toIso8601String(),
+        "answeredAt": answeredAt.toUtc().toIso8601String(),
       };
 }

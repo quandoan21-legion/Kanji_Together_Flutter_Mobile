@@ -37,7 +37,7 @@ class UserApiService {
     if (payload is Map<String, dynamic>) {
       return AuthUser.fromJson(payload);
     }
-    throw UserApiException('Missing user in response.');
+    throw UserApiException('Thiếu thông tin người dùng trong phản hồi.');
   }
 
   Future<Map<String, dynamic>> _put(
@@ -59,18 +59,18 @@ class UserApiService {
 
     final decoded = _decodeBody(response.body);
     if (decoded == null) {
-      throw UserApiException('Invalid server response.');
+      throw UserApiException('Phản hồi máy chủ không hợp lệ.');
     }
 
     final status = decoded['status'];
     final message = decoded['message'];
 
     if (response.statusCode == 401 || status == 401) {
-      throw UserApiUnauthorized(message?.toString() ?? 'Unauthorized.');
+      throw UserApiUnauthorized(message?.toString() ?? 'Không được phép.');
     }
 
     if (response.statusCode >= 400 || status is int && status >= 400) {
-      throw UserApiException(message?.toString() ?? 'Request failed.');
+      throw UserApiException(message?.toString() ?? 'Yêu cầu thất bại.');
     }
 
     return decoded;
@@ -91,7 +91,7 @@ class UserApiService {
     if (data is Map<String, dynamic>) {
       return data;
     }
-    throw UserApiException('Invalid data payload.');
+    throw UserApiException('Dữ liệu phản hồi không hợp lệ.');
   }
 }
 

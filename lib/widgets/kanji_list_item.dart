@@ -4,12 +4,16 @@ import '../screens/kanji_detail_page.dart';
 class KanjiListItem extends StatelessWidget {
   final Map<String, dynamic> kanji;
   final int storyCount;
+  final bool showMastery;
+  final int? masteryLevel;
   final Future<void> Function()? onOpenDetail;
 
   const KanjiListItem({
     super.key,
     required this.kanji,
     required this.storyCount,
+    required this.showMastery,
+    required this.masteryLevel,
     this.onOpenDetail,
   });
 
@@ -49,16 +53,36 @@ class KanjiListItem extends StatelessWidget {
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (showMastery)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E293B),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      masteryLevel == null
+                          ? "Chưa học"
+                          : "Trình độ L$masteryLevel",
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
                 Text(
-                  "Meaning: ${kanji["meaning"] ?? kanji["translation"] ?? ""}",
+                  "Nghĩa: ${kanji["meaning"] ?? kanji["translation"] ?? ""}",
                   style: const TextStyle(color: Color(0xFF334155)),
                 ),
                 Text(
-                  "Onyomi: ${kanji["onyomi"] ?? kanji["on_pronunciation"] ?? ""}",
+                  "Âm On: ${kanji["onyomi"] ?? kanji["on_pronunciation"] ?? ""}",
                   style: const TextStyle(color: Color(0xFF334155)),
                 ),
                 Text(
-                  "Kunyomi: ${kanji["kunyomi"] ?? kanji["kun_pronunciation"] ?? ""}",
+                  "Âm Kun: ${kanji["kunyomi"] ?? kanji["kun_pronunciation"] ?? ""}",
                   style: const TextStyle(color: Color(0xFF334155)),
                 ),
               ],

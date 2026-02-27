@@ -20,9 +20,7 @@ class _KanjiStoryPageState extends State<KanjiStoryPage> {
 
   final kanjiController = TextEditingController();
   final storyController = TextEditingController();
-  final aiPromptController = TextEditingController();
 
-  bool isStoryActive = true;
   bool isGeneratingStory = false;
   bool isLoadingKanji = true;
 
@@ -52,7 +50,7 @@ class _KanjiStoryPageState extends State<KanjiStoryPage> {
       setState(() => isLoadingKanji = false);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to load kanji list: $e")),
+        SnackBar(content: Text("Không thể tải danh sách kanji: $e")),
       );
     }
   }
@@ -70,7 +68,7 @@ class _KanjiStoryPageState extends State<KanjiStoryPage> {
     if (kanjiController.text.trim().isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter Kanji to generate story.")),
+        const SnackBar(content: Text("Vui lòng nhập Kanji để tạo truyện.")),
       );
       return;
     }
@@ -79,7 +77,6 @@ class _KanjiStoryPageState extends State<KanjiStoryPage> {
 
     final data = {
       "kanji": kanjiController.text.trim(),
-      "custom_prompt": aiPromptController.text.trim(),
     };
 
     try {
@@ -90,7 +87,7 @@ class _KanjiStoryPageState extends State<KanjiStoryPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to generate story: $e")),
+        SnackBar(content: Text("Không thể tạo truyện: $e")),
       );
     } finally {
       if (mounted) {
@@ -104,36 +101,44 @@ class _KanjiStoryPageState extends State<KanjiStoryPage> {
     if (selectedKanjiId == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please select a Kanji.")),
+        const SnackBar(content: Text("Vui lòng chọn Kanji.")),
       );
       return;
     }
     if (storyController.text.trim().isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter a story.")),
+        const SnackBar(content: Text("Vui lòng nhập câu chuyện.")),
       );
       return;
     }
 
+    final user = context.read<AuthProvider>().user;
+    debugPrint("Selected kanji ID: $selectedKanjiId");
+    
     final data = {
+      "kanji_text": kanjiController.text.trim(),
       "kanji_story": storyController.text.trim(),
       "kanji_id": selectedKanjiId,
       "status": "PENDING",
-      "user_email": "qdon21@gmail.com",
-      "is_active": isStoryActive,
+      "user_email": user?.email ?? "qdon21@gmail.com",
     };
 
     try {
       await _api.createKanjiStory(data);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Story created successfully.")),
+        const SnackBar(content: Text("Tạo truyện thành công.")),
       );
+      kanjiController.clear();
+      storyController.clear();
+      setState(() {
+        selectedKanjiId = null;
+      });
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to submit story: $e")),
+        SnackBar(content: Text("Không thể gửi truyện: $e")),
       );
     }
   }
@@ -142,7 +147,6 @@ class _KanjiStoryPageState extends State<KanjiStoryPage> {
   void dispose() {
     kanjiController.dispose();
     storyController.dispose();
-    aiPromptController.dispose();
     super.dispose();
   }
 
@@ -151,7 +155,7 @@ class _KanjiStoryPageState extends State<KanjiStoryPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text('Create Kanji Story'),
+        title: const Text('Tạo truyện Kanji'),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -166,13 +170,6 @@ class _KanjiStoryPageState extends State<KanjiStoryPage> {
                 KanjiStoryFormFields(
                   kanjiController: kanjiController,
                   storyController: storyController,
-                  aiPromptController: aiPromptController,
-                  isStoryActive: isStoryActive,
-                  onStoryActiveChanged: (value) {
-                    setState(() {
-                      isStoryActive = value;
-                    });
-                  },
                   isLoadingKanji: isLoadingKanji,
                   kanjiOptions: kanjiOptions,
                   onKanjiSelected: _handleKanjiSelected,

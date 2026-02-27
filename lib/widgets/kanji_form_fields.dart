@@ -15,7 +15,7 @@ class KanjiPrimaryField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const Text(
-          "Create Kanji",
+          "Tạo Kanji",
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -178,7 +178,7 @@ class KanjiOptionalFields extends StatelessWidget {
         CustomTextField(
           title: "Câu ví dụ (mỗi dòng: JP-VI)*",
           titleFontSize: 20,
-          placeholder: "VD:\n今日は天気が良い-Weather is nice today",
+          placeholder: "VD:\n今日は天気が良い-Hôm nay thời tiết đẹp",
           backgroundColor: const Color(0xffffffff),
           controller: examplesController,
           borderRadius: 12,

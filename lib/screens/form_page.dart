@@ -60,7 +60,7 @@ class _FormPageState extends State<FormPage> {
     if (kanjiController.text.trim().isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter Kanji.")),
+        const SnackBar(content: Text("Vui lòng nhập Kanji.")),
       );
       return;
     }
@@ -70,7 +70,7 @@ class _FormPageState extends State<FormPage> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Kanji created successfully.")),
+        const SnackBar(content: Text("Tạo Kanji thành công.")),
       );
     } catch (e) {
       if (!mounted) return;
@@ -87,7 +87,7 @@ class _FormPageState extends State<FormPage> {
     final marker = "HTTP 400:";
     final markerIndex = raw.indexOf(marker);
     if (markerIndex == -1) {
-      return "Failed to submit kanji: $error";
+      return "Không thể gửi Kanji: $error";
     }
 
     final payload = raw.substring(markerIndex + marker.length).trim();
@@ -109,14 +109,14 @@ class _FormPageState extends State<FormPage> {
     } catch (_) {
       // Fall through to generic message.
     }
-    return "Failed to submit kanji.";
+    return "Không thể gửi Kanji.";
   }
 
   void _goToOptionalFields() {
     FocusScope.of(context).unfocus();
     if (kanjiController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter Kanji.")),
+        const SnackBar(content: Text("Vui lòng nhập Kanji.")),
       );
       return;
     }
@@ -151,7 +151,7 @@ class _FormPageState extends State<FormPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text('Create Kanji'),
+        title: const Text('Tạo Kanji'),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -177,7 +177,7 @@ class _FormPageState extends State<FormPage> {
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      child: const Text("NEXT"),
+                      child: const Text("TIẾP THEO"),
                     ),
                   ],
                 ),
@@ -201,7 +201,7 @@ class _FormPageState extends State<FormPage> {
                             horizontal: 20,
                           ),
                         ),
-                        child: const Text("SUBMIT"),
+                        child: const Text("GỬI"),
                       ),
                     ),
                     const SizedBox(height: 16),

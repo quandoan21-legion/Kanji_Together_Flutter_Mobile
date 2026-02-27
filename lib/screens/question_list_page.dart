@@ -79,7 +79,7 @@ class _QuestionListPageState extends State<QuestionListPage> {
         _isLoadingMore = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to load questions: $e")),
+        SnackBar(content: Text("Không thể tải câu hỏi: $e")),
       );
     }
   }
@@ -113,7 +113,7 @@ class _QuestionListPageState extends State<QuestionListPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text("Questions"),
+        title: const Text("Câu hỏi"),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -125,7 +125,7 @@ class _QuestionListPageState extends State<QuestionListPage> {
               controller: _searchController,
               onChanged: _applySearch,
               decoration: InputDecoration(
-                hintText: "Search questions",
+                hintText: "Tìm câu hỏi",
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -165,7 +165,7 @@ class _QuestionListPageState extends State<QuestionListPage> {
                             title: Text(question.questionText),
                             subtitle: question.questionType.isEmpty
                                 ? null
-                                : Text("Type: ${question.questionType}"),
+                                : Text("Loại: ${question.questionType}"),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () {
                               Navigator.of(context).push(

@@ -8,9 +8,6 @@ class KanjiStoryFormFields extends StatelessWidget {
 
   final TextEditingController kanjiController;
   final TextEditingController storyController;
-  final TextEditingController aiPromptController;
-  final bool isStoryActive;
-  final ValueChanged<bool> onStoryActiveChanged;
   final bool isLoadingKanji;
   final List<Map<String, dynamic>> kanjiOptions;
   final ValueChanged<Map<String, dynamic>> onKanjiSelected;
@@ -19,9 +16,6 @@ class KanjiStoryFormFields extends StatelessWidget {
     super.key,
     required this.kanjiController,
     required this.storyController,
-    required this.aiPromptController,
-    required this.isStoryActive,
-    required this.onStoryActiveChanged,
     required this.isLoadingKanji,
     required this.kanjiOptions,
     required this.onKanjiSelected,
@@ -33,7 +27,7 @@ class KanjiStoryFormFields extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const Text(
-          "Create Kanji Story",
+          "Tạo truyện Kanji",
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -86,7 +80,7 @@ class KanjiStoryFormFields extends StatelessWidget {
                           controller: textController,
                           focusNode: focusNode,
                           decoration: InputDecoration(
-                            hintText: "Search kanji",
+                            hintText: "Tìm kanji",
                             hintStyle: const TextStyle(color: Color(0xFF64748B)),
                             filled: true,
                             fillColor: const Color(0xffffffff),
@@ -117,32 +111,14 @@ class KanjiStoryFormFields extends StatelessWidget {
           ),
         ),
         CustomTextField(
-          title: "Story",
+          title: "Câu chuyện",
           titleFontSize: 20,
-          placeholder: "A story about the sun rising in the morning...",
+          placeholder: "Một câu chuyện về mặt trời mọc buổi sáng...",
           backgroundColor: const Color(0xffffffff),
           controller: storyController,
           borderRadius: 12,
           type: TextInputType.multiline,
           maxLines: 4,
-        ),
-        SwitchListTile(
-          value: isStoryActive,
-          onChanged: onStoryActiveChanged,
-          title: const Text(
-            "Active",
-            style: TextStyle(color: _textColor, fontWeight: FontWeight.w600),
-          ),
-          activeColor: _primaryColor,
-        ),
-        CustomTextField(
-          title: "AI Prompt (Optional)",
-          titleFontSize: 20,
-          placeholder: "Create a story about daily life",
-          backgroundColor: const Color(0xffffffff),
-          controller: aiPromptController,
-          borderRadius: 12,
-          type: TextInputType.text,
         ),
       ],
     );

@@ -68,7 +68,7 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text('Login'),
+        title: const Text('Đăng nhập'),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -78,11 +78,11 @@ class _LoginPageState extends State<LoginPage> {
           children: [
             const SizedBox(height: 20),
             const Text(
-              'Welcome back',
+              'Chào mừng trở lại',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            const Text('Login to continue learning kanji.'),
+            const Text('Đăng nhập để tiếp tục học kanji.'),
             const SizedBox(height: 24),
             Form(
               key: _formKey,
@@ -94,7 +94,7 @@ class _LoginPageState extends State<LoginPage> {
                     decoration: _inputDecoration('Email'),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Email is required';
+                        return 'Vui lòng nhập email';
                       }
                       return null;
                     },
@@ -103,10 +103,10 @@ class _LoginPageState extends State<LoginPage> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    decoration: _inputDecoration('Password'),
+                    decoration: _inputDecoration('Mật khẩu'),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Password is required';
+                        return 'Vui lòng nhập mật khẩu';
                       }
                       return null;
                     },
@@ -121,7 +121,7 @@ class _LoginPageState extends State<LoginPage> {
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      child: Text(_isSubmitting ? 'Signing in...' : 'Login'),
+                      child: Text(_isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập'),
                     ),
                   ),
                 ],
@@ -141,7 +141,7 @@ class _LoginPageState extends State<LoginPage> {
               style: TextButton.styleFrom(
                 foregroundColor: _primaryColor,
               ),
-              child: const Text('Create an account'),
+              child: const Text('Tạo tài khoản'),
             ),
           ],
         ),

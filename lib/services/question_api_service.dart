@@ -90,7 +90,7 @@ class QuestionApiService {
     final decoded = jsonDecode(res.body);
     final data = _extractMap(decoded);
     if (data == null) {
-      throw Exception("Missing question data.");
+      throw Exception("Thiếu dữ liệu câu hỏi.");
     }
     return Question.fromJson(data);
   }
@@ -109,13 +109,7 @@ class QuestionApiService {
       "correct": correct,
       "selectedAnswer": selectedAnswer,
       "timeSpentMs": timeSpentMs,
-      "answeredAt": answeredAt.toIso8601String(),
-      "user_id": userId,
-      "question_id": questionId,
-      "is_correct": correct,
-      "selected_answer": selectedAnswer,
-      "time_spent_ms": timeSpentMs,
-      "answered_at": answeredAt.toIso8601String(),
+      "answeredAt": answeredAt.toUtc().toIso8601String(),
     };
 
     final res = await http.post(
@@ -183,7 +177,7 @@ class QuestionApiService {
     final decoded = jsonDecode(res.body);
     final id = _extractIdFromResponse(decoded);
     if (id == null) {
-      throw Exception("Missing examResultId in response.");
+      throw Exception("Thiếu examResultId trong phản hồi.");
     }
     return id;
   }
@@ -203,12 +197,6 @@ class QuestionApiService {
       "selectedAnswerId": selectedAnswerId,
       "timeTakenMs": timeTakenMs,
       if (answeredAt != null) "answeredAt": answeredAt.toIso8601String(),
-      "exam_result_id": examResultId,
-      "user_id": userId,
-      "question_id": questionId,
-      "selected_answer_id": selectedAnswerId,
-      "time_taken_ms": timeTakenMs,
-      if (answeredAt != null) "answered_at": answeredAt.toIso8601String(),
     };
 
     final res = await http.post(

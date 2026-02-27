@@ -43,27 +43,27 @@ class _MainLayoutState extends State<MainLayout> {
         items: [
           BottomNavigationBarItem(
             icon: Icon(Icons.add),
-            label: 'Form',
+            label: 'Tạo',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.list),
-            label: 'List',
+            label: 'Danh sách',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.school),
-            label: 'Courses',
+            label: 'Khóa học',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.quiz),
-            label: 'Exams',
+            label: 'Bài kiểm tra',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.auto_stories),
-            label: 'Story',
+            label: 'Truyện',
           ),
           BottomNavigationBarItem(
             icon: _buildProfileIcon(context),
-            label: 'Menu',
+            label: 'Hồ sơ',
           ),
         ],
       ),

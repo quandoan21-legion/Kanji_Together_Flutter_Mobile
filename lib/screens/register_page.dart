@@ -83,7 +83,7 @@ class _RegisterPageState extends State<RegisterPage> {
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text('Create account'),
+        title: const Text('Tạo tài khoản'),
         backgroundColor: _primaryColor,
         foregroundColor: Colors.white,
       ),
@@ -93,7 +93,7 @@ class _RegisterPageState extends State<RegisterPage> {
           children: [
             const SizedBox(height: 8),
             const Text(
-              'Start your kanji journey',
+              'Bắt đầu hành trình kanji',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -103,10 +103,10 @@ class _RegisterPageState extends State<RegisterPage> {
                 children: [
                   TextFormField(
                     controller: _nameController,
-                    decoration: _inputDecoration('Name'),
+                    decoration: _inputDecoration('Họ tên'),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Name is required';
+                        return 'Vui lòng nhập họ tên';
                       }
                       return null;
                     },
@@ -114,10 +114,10 @@ class _RegisterPageState extends State<RegisterPage> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _usernameController,
-                    decoration: _inputDecoration('Username'),
+                    decoration: _inputDecoration('Tên đăng nhập'),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Username is required';
+                        return 'Vui lòng nhập tên đăng nhập';
                       }
                       return null;
                     },
@@ -125,10 +125,10 @@ class _RegisterPageState extends State<RegisterPage> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _displayNameController,
-                    decoration: _inputDecoration('Display name'),
+                    decoration: _inputDecoration('Tên hiển thị'),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Display name is required';
+                        return 'Vui lòng nhập tên hiển thị';
                       }
                       return null;
                     },
@@ -136,10 +136,10 @@ class _RegisterPageState extends State<RegisterPage> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _avatarUrlController,
-                    decoration: _inputDecoration('Avatar URL'),
+                    decoration: _inputDecoration('URL ảnh đại diện'),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Avatar URL is required';
+                        return 'Vui lòng nhập URL ảnh đại diện';
                       }
                       return null;
                     },
@@ -148,10 +148,10 @@ class _RegisterPageState extends State<RegisterPage> {
                   TextFormField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
-                    decoration: _inputDecoration('Phone number'),
+                    decoration: _inputDecoration('Số điện thoại'),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Phone number is required';
+                        return 'Vui lòng nhập số điện thoại';
                       }
                       return null;
                     },
@@ -163,7 +163,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     decoration: _inputDecoration('Email'),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Email is required';
+                        return 'Vui lòng nhập email';
                       }
                       return null;
                     },
@@ -172,10 +172,10 @@ class _RegisterPageState extends State<RegisterPage> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    decoration: _inputDecoration('Password'),
+                    decoration: _inputDecoration('Mật khẩu'),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Password is required';
+                        return 'Vui lòng nhập mật khẩu';
                       }
                       return null;
                     },
@@ -191,7 +191,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       child: Text(
-                        _isSubmitting ? 'Creating account...' : 'Register',
+                        _isSubmitting ? 'Đang tạo tài khoản...' : 'Đăng ký',
                       ),
                     ),
                   ),

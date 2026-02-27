@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import '../models/kanji_attempt_summary.dart';
@@ -94,17 +95,23 @@ class KanjiApiService {
     if (response.statusCode == 201 || response.statusCode == 200) {
       final id = _parseKanjiId(response.body);
       if (id != null) return id;
-      throw Exception("Missing kanji id in response.");
+      throw Exception("Thiếu ID kanji trong phản hồi.");
     }
     throw Exception("HTTP ${response.statusCode}: ${response.body}");
   }
 
   Future<void> submitStory(Map<String, dynamic> data) async {
+    debugPrint("Submitting kanji story...");
+    debugPrint("Payload: ${jsonEncode(data)}");
+    
     final response = await http.post(
       Uri.parse("$baseUrl/api/v1/kanji-stories"),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode(data),
     );
+
+    debugPrint("Story submission response: ${response.statusCode}");
+    debugPrint("Response body: ${response.body}");
 
     if (response.statusCode == 201 || response.statusCode == 200) {
       return;
@@ -113,17 +120,23 @@ class KanjiApiService {
   }
 
   Future<int> createKanjiStory(Map<String, dynamic> data) async {
+    debugPrint("Creating kanji story...");
+    debugPrint("Payload: ${jsonEncode(data)}");
+    
     final response = await http.post(
       Uri.parse("$baseUrl/api/v1/kanji-stories"),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode(data),
     );
 
+    debugPrint("Story creation response: ${response.statusCode}");
+    debugPrint("Response body: ${response.body}");
+
     if (response.statusCode == 201 || response.statusCode == 200) {
       final decoded = jsonDecode(response.body);
       final id = _parseIdFromData(decoded);
       if (id != null) return id;
-      throw Exception("Missing story id in response.");
+      throw Exception("Thiếu ID truyện trong phản hồi.");
     }
     throw Exception("HTTP ${response.statusCode}: ${response.body}");
   }
@@ -154,6 +167,29 @@ class KanjiApiService {
 
   Future<List<dynamic>> fetchKanjiStories() async {
     final uri = Uri.parse("$baseUrl/api/v1/kanji-stories");
+    final res = await http.get(uri, headers: {
+      "Accept": "application/json",
+      "ngrok-skip-browser-warning": "true",
+    });
+
+    if (res.statusCode != 200) {
+      throw Exception("HTTP ${res.statusCode}: ${res.body}");
+    }
+
+    final decoded = jsonDecode(res.body);
+    return _extractKanjiList(decoded);
+  }
+
+  Future<List<dynamic>> fetchKanjiStoriesApproved({int? kanjiId}) async {
+    final queryParams = <String, String>{
+      "status": "approved",
+    };
+    if (kanjiId != null) {
+      queryParams["kanjiId"] = kanjiId.toString();
+    }
+    
+    final uri = Uri.parse("$baseUrl/api/v1/kanji-stories")
+        .replace(queryParameters: queryParams);
     final res = await http.get(uri, headers: {
       "Accept": "application/json",
       "ngrok-skip-browser-warning": "true",

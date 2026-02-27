@@ -14,7 +14,7 @@ class KanjiFormActions extends StatelessWidget {
       children: [
         ElevatedButton(
           onPressed: onSubmit,
-          child: const Text("SUBMIT"),
+          child: const Text("GỬI"),
         ),
       ],
     );
